@@ -15,17 +15,28 @@ export const getBorrowerPortalData = cache(
     const user = await requireUser(nextPath);
     if (user.role !== "BORROWER") redirect("/dashboard");
 
-    const record = user.borrowerId
-      ? await db.borrower.findUnique({
-          where: { id: user.borrowerId },
-          include: {
-            applications: {
-              orderBy: { createdAt: "desc" },
-              include: { repayments: { orderBy: { createdAt: "desc" } } },
-            },
-          },
-        })
-      : null;
+    const includeApplications = {
+      applications: {
+        orderBy: { createdAt: "desc" as const },
+        include: { repayments: { orderBy: { createdAt: "desc" as const } } },
+      },
+    };
+
+    const record =
+      (user.borrowerId
+        ? await db.borrower.findUnique({
+            where: { id: user.borrowerId },
+            include: includeApplications,
+          })
+        : null) ??
+      // shortcut: identity now comes from Convex, so a session can carry an id this
+      // SQLite snapshot does not have. Match by email until the borrower slice moves.
+      (user.email
+        ? await db.borrower.findFirst({
+            where: { email: user.email },
+            include: includeApplications,
+          })
+        : null);
 
     if (!record) {
       return {
