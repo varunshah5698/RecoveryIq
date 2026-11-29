@@ -1,10 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/session";
 
-// Keep middleware edge-safe: `jose` is WebCrypto based, so do not import
-// node-only modules here. Runtime is pinned to nodejs because AUTH_SECRET is
-// read from the process environment at request time.
-export const runtime = "nodejs";
+// Keep middleware edge-safe: `jose` is WebCrypto based, so never import a
+// node-only module here. AUTH_SECRET is read from the environment, which the
+// build inlines for middleware.
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
