@@ -4,6 +4,7 @@ import { db } from "./db";
 import type { SessionUser } from "./auth";
 import { ApiError, ConflictError, NotFoundError, PermissionError } from "./errors";
 import { recordAudit, notifyUser } from "./audit";
+import { PERMISSIONS } from "./constants";
 import {
   captureRazorpayPayment,
   createRazorpayOrder,
@@ -128,6 +129,22 @@ export async function createLoanApplication(
     },
     source: "BORROWER_PORTAL",
   });
+
+  const reviewers = await db.user.findMany({
+    where: { role: { in: [...PERMISSIONS["applications.view"]] }, active: true },
+    select: { id: true },
+  });
+  if (reviewers.length) {
+    await db.notification.createMany({
+      data: reviewers.map((reviewer) => ({
+        userId: reviewer.id,
+        title: "New loan request",
+        body: `${application.reference}: ${borrower.name} requested ₹${application.amount.toLocaleString("en-IN")} for ${application.tenureMonths} months.`,
+        kind: "LOAN",
+        href: "/applications",
+      })),
+    });
+  }
 
   return application;
 }

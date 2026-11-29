@@ -10,6 +10,8 @@ import {
   TrailHandoff,
 } from "@/components/landing/sections";
 import { MarketingFooter } from "@/components/landing/footer";
+import { PixelFxLab } from "@/components/fx/pixel-fx-lab";
+import { PixelCursor } from "@/components/fx/pixel-cursor";
 
 export default function LandingPage() {
   return (
@@ -20,12 +22,14 @@ export default function LandingPage() {
         <TrailHandoff />
         <ChapterRail />
         <ModulesSection />
+        <PixelFxLab />
         <ScoringSection />
         <SecuritySection />
         <CtaSection />
         <DemoNote />
       </main>
       <MarketingFooter />
+      <PixelCursor />
     </div>
   );
 }

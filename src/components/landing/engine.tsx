@@ -8,6 +8,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, ArrowUpRight, MousePointerClick } from "lucide-react";
 import { ENGINE_STAGES } from "@/components/three/recovery-world";
+import { PixelAmbient } from "@/components/fx/pixel-ambient";
+import { PixelScanlines } from "@/components/fx/pixel-scanlines";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
@@ -112,6 +114,15 @@ export function RecoveryEngine() {
           <div className="absolute inset-0">
             <RecoveryWorld progressRef={progressRef} dense={isDesktop} />
           </div>
+
+          {/* Pixel weather over the 3D world: fireflies drift, aurora breathes */}
+          <PixelAmbient
+            layers={[
+              { id: "weather/aurora", palette: "lime", opacity: 0.22, blend: "screen", speed: 0.6, className: "hidden sm:block" },
+              { id: "weather/fireflies", palette: "lime", opacity: 0.75, blend: "plus-lighter", speed: 0.9 },
+            ]}
+          />
+          <PixelScanlines opacity={0.1} period={4} />
 
           {/* Legibility scrim: the copy sits on calm ink, the world on the right. */}
           <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(92deg,rgba(11,12,17,0.97)_0%,rgba(11,12,17,0.95)_26%,rgba(11,12,17,0.78)_38%,rgba(11,12,17,0.3)_48%,rgba(11,12,17,0)_55%)]" />

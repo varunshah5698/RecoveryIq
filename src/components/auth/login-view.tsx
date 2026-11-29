@@ -213,7 +213,7 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
             Sign in as staff
             <br />
             <span className="mt-1 inline-block rounded-[12px] bg-ink px-2.5 pb-1 text-lime">
-              or as a borrower.
+              or a borrower.
             </span>
           </h1>
           <p className="mt-4 max-w-md text-[13px] leading-relaxed text-ink/65">
@@ -269,14 +269,14 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
                 <Sparkles className="h-3 w-3" /> Choose your portal
               </span>
               <h2 className="mt-3.5 text-[clamp(1.9rem,3.6vw,2.4rem)] font-medium leading-[1.02] tracking-[-0.02em]">
-                {portal === "STAFF" ? "Sign in to RecoverIQ" : registering ? "Apply as a borrower" : "Welcome to your portal"}
+                {portal === "STAFF" ? "Sign in to RecoverIQ" : registering ? "Apply as a borrower" : "Sign in to your borrower portal"}
               </h2>
               <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
                 {portal === "STAFF"
-                  ? "Executives, managers and field agents use one shared case record."
+                  ? "Executives, managers and field agents share one case record."
                   : registering
                     ? "Create a borrower account to request funds and repay online."
-                    : "Sign in to see your limit, application status and repayments."}
+                    : "See your credit line, application status and repayments."}
               </p>
             </div>
           </div>
@@ -311,7 +311,7 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
               </div>
               <p className="mt-2 text-[12.5px] font-semibold">Staff</p>
               <p className={cn("text-[10px] leading-snug", portal === "STAFF" ? "text-white/45" : "text-muted")}>
-                Fixed demo logins
+                Demo logins for every role
               </p>
             </button>
 
@@ -338,7 +338,7 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
               </div>
               <p className="mt-2 text-[12.5px] font-semibold">Borrower</p>
               <p className={cn("text-[10px] leading-snug", portal === "BORROWER" ? "text-ink/55" : "text-muted")}>
-                Request funds & repay
+                Request funds and repay
               </p>
             </button>
           </div>
@@ -605,7 +605,7 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
                   </p>
                   <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted">
                     {registering
-                      ? "You go straight to the borrower portal with no credit line yet. Request funds, then repay through Razorpay once the team approves the request."
+                      ? "You start with no credit line. Request funds, then repay through Razorpay after the credit team approves."
                       : "Sign in as the demo borrower to see an approved ₹40,000 loan with one EMI paid and the next one due."}
                   </p>
                 </div>
@@ -625,7 +625,7 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
                 </button>
               ) : (
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  {["Account created at sign-up", "No documents needed", "Razorpay test mode"].map((item) => (
+                  {["No documents needed", "Razorpay test mode"].map((item) => (
                     <span key={item} className="rounded-full bg-white px-2 py-0.5 text-[9px] font-medium text-muted">
                       {item}
                     </span>
@@ -637,8 +637,7 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
 
           <p className="mt-5 flex items-start gap-1.5 text-[10px] leading-relaxed text-muted">
             <Lock className="mt-0.5 h-3 w-3 shrink-0" />
-            Passwords are hashed with bcrypt and sessions use an HTTP-only, signed cookie. The server checks the
-            Razorpay signature before it changes any balance.
+            Passwords are hashed with bcrypt. Sessions use a signed, HTTP-only cookie.
           </p>
         </div>
 

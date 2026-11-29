@@ -592,12 +592,12 @@ function HeroPulse({ progressRef }: { progressRef: MutableRefObject<number> }) {
     const cycle = (clock.elapsedTime % 7) / 7;
     const sweep = 5.4 - cycle * 10.8;
     if (bar.current) bar.current.position.y = sweep;
-    material.opacity = visible * (0.55 - Math.abs(cycle - 0.5) * 0.9) * 1.6;
+    material.opacity = visible * (0.3 - Math.abs(cycle - 0.5) * 0.5) * 1.2;
   });
 
   return (
     <mesh ref={bar} material={material} position={[0, 0, 2.2]}>
-      <planeGeometry args={[26, 0.02]} />
+      <planeGeometry args={[26, 0.012]} />
     </mesh>
   );
 }

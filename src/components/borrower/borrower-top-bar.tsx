@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut, ShieldCheck } from "lucide-react";
+import { Bell, LogOut, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
 import { Avatar } from "@/components/ui/avatar";
 
-export function BorrowerTopBar({ name, email }: { name: string; email: string }) {
+export function BorrowerTopBar({ name, email, unread }: { name: string; email: string; unread: number }) {
   const router = useRouter();
   const [leaving, setLeaving] = useState(false);
 
@@ -27,6 +28,18 @@ export function BorrowerTopBar({ name, email }: { name: string; email: string })
         <span className="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-sage/30 bg-[#EDF6EF] px-2.5 py-1 text-[9.5px] font-semibold text-sage">
           <ShieldCheck className="h-3 w-3" /> Borrower
         </span>
+        <Link
+          href="/borrower/notifications"
+          className="relative rounded-full border border-ink/12 p-2 text-muted hover:bg-mist hover:text-ink"
+          aria-label="Notifications"
+        >
+          <Bell className="h-4 w-4" />
+          {unread > 0 ? (
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-coral px-1 text-[9px] font-bold text-white">
+              {unread > 9 ? "9+" : unread}
+            </span>
+          ) : null}
+        </Link>
         <div className="flex items-center gap-2 rounded-full border border-ink/12 py-1 pl-1 pr-1.5">
           <Avatar name={name} size={28} />
           <div className="hidden min-w-0 leading-tight sm:block">

@@ -14,6 +14,7 @@ import {
   Link2,
   MessageSquarePlus,
   MoreHorizontal,
+  Printer,
   ReceiptText,
   RefreshCw,
   ShieldAlert,
@@ -270,6 +271,14 @@ export function CaseActions({
                     { label: "Schedule follow-up", icon: CalendarClock, action: () => open("followup") },
                   ] : []),
                   ...(!closed ? [{ label: "Change status", icon: ArrowRightLeft, action: () => open("status") }] : []),
+                  {
+                    label: "Print case file",
+                    icon: Printer,
+                    action: () => {
+                      setMenu(false);
+                      router.push(`/portfolio/${caseId}/file`);
+                    },
+                  },
                   ...(can.recalculate ? [{ label: "Recalculate risk", icon: RefreshCw, action: handleRecalculate }] : []),
                   ...(can.override ? [{ label: "Override channel", icon: Ban, action: () => open("channel") }] : []),
                   ...(can.export

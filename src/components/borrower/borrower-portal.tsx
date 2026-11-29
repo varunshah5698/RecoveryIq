@@ -233,31 +233,25 @@ export function BorrowerPortal({
             </h1>
             <p className="mt-3 max-w-lg text-[12.5px] leading-relaxed text-ink/65">
               {approved
-                ? `Your ₹${approved.summary.principal.toLocaleString("en-IN")} loan is approved. Pay an EMI or clear the balance early. Razorpay verifies each payment before we apply it.`
+                ? "Pay an EMI or clear the balance early. Razorpay verifies each payment before we apply it."
                 : openApplication
-                  ? `The credit team is reviewing request ${openApplication.reference}. The decision appears here as soon as the team records it.`
-                  : "Request funds, follow the decision and repay online. You do not need to visit a branch or submit paperwork."}
+                  ? `The credit team is reviewing request ${openApplication.reference}. The decision appears here when it is recorded.`
+                  : "Request funds, track the decision and repay online. You do not need to visit a branch or submit paperwork."}
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              {approved ? (
-                <Button size="md" onClick={() => setRepayTarget(approved)}>
-                  <CreditCard className="h-4 w-4" /> Repay with Razorpay
-                </Button>
-              ) : (
-                <Button size="md" onClick={() => setRequestOpen(true)} disabled={Boolean(openApplication)}>
-                  <Plus className="h-4 w-4" /> Request funds
-                </Button>
-              )}
-              <button
-                type="button"
-                onClick={() => setRequestOpen(true)}
-                disabled={Boolean(openApplication)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-ink/25 bg-white/40 px-3.5 py-2 text-[11.5px] font-semibold text-ink/75 transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-45"
-              >
-                New request <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
+            {approved || !openApplication ? (
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                {approved ? (
+                  <Button size="md" onClick={() => setRepayTarget(approved)}>
+                    <CreditCard className="h-4 w-4" /> Repay with Razorpay
+                  </Button>
+                ) : (
+                  <Button size="md" onClick={() => setRequestOpen(true)}>
+                    <Plus className="h-4 w-4" /> Request funds
+                  </Button>
+                )}
+              </div>
+            ) : null}
           </div>
 
           <div className="relative rounded-[24px] border border-ink bg-ink p-5 text-white">
@@ -295,8 +289,8 @@ export function BorrowerPortal({
               <>
                 <p className="mt-2 text-[11px] leading-relaxed text-white/45">
                   {openApplication
-                    ? "The team has not decided yet. You can request again once this request is closed."
-                    : "You have no open credit line. Start a request and the credit team will review it."}
+                    ? "The credit team has not decided yet. You can request again after this decision."
+                    : "Start a request and the credit team will review it."}
                 </p>
                 <div className="mt-4 flex items-center gap-1.5 rounded-xl bg-white/[0.06] px-2.5 py-2 text-[9.5px] text-white/55">
                   <Clock3 className="h-3 w-3 text-lime" />
@@ -311,7 +305,7 @@ export function BorrowerPortal({
       {/* -------------------------------------------------------------- stats */}
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[
-          { label: "Requests", value: String(applications.length), note: `${totals.open} open`, icon: FileText },
+          { label: "Requests", value: String(applications.length), note: `${totals.open} active`, icon: FileText },
           { label: "Approved credit", value: formatINR(totals.approved), note: "sanctioned", icon: TrendingUp },
           { label: "Repaid", value: formatINR(totals.paid), note: "via Razorpay", icon: ReceiptText },
           { label: "Outstanding", value: formatINR(totals.outstanding), note: "across open loans", icon: Banknote },
@@ -338,14 +332,15 @@ export function BorrowerPortal({
               <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted">Your requests</p>
               <h2 className="mt-0.5 text-[16px] font-semibold tracking-tight">Applications & repayments</h2>
             </div>
-            <button
-              type="button"
-              onClick={() => setRequestOpen(true)}
-              disabled={Boolean(openApplication)}
-              className="inline-flex items-center gap-1 rounded-full border border-ink/15 bg-white px-2.5 py-1 text-[10px] font-semibold hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Plus className="h-3 w-3" /> Request
-            </button>
+            {!openApplication ? (
+              <button
+                type="button"
+                onClick={() => setRequestOpen(true)}
+                className="inline-flex items-center gap-1 rounded-full border border-ink/15 bg-white px-2.5 py-1 text-[10px] font-semibold hover:border-ink"
+              >
+                <Plus className="h-3 w-3" /> Request
+              </button>
+            ) : null}
           </div>
 
           {applications.length === 0 ? (
@@ -355,8 +350,8 @@ export function BorrowerPortal({
               </span>
               <h3 className="mt-3 text-[16px] font-semibold">No requests yet</h3>
               <p className="mx-auto mt-1 max-w-sm text-[11.5px] leading-relaxed text-muted">
-                Tell us how much you need and what it is for. The credit team reviews the request. Once it approves
-                the request, you repay through Razorpay here.
+                Tell us how much you need and what it is for. The credit team reviews it, sets your EMI, and you
+                repay through Razorpay here.
               </p>
               <Button className="mt-4" onClick={() => setRequestOpen(true)}>
                 <Plus className="h-4 w-4" /> Request funds
@@ -561,7 +556,7 @@ function ApplicationCard({
       {application.status === "SUBMITTED" || application.status === "UNDER_REVIEW" ? (
         <div className="mx-4 mb-3 flex items-start gap-2 rounded-xl border border-amber/30 bg-[#FCF8EC] px-3 py-2 text-[10.5px] leading-relaxed text-[#7A5C0E]">
           <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          The credit team has your request. You will get a notification when it records a decision.
+          The credit team has your request. You will get a notification when it decides.
         </div>
       ) : null}
 
@@ -573,8 +568,7 @@ function ApplicationCard({
 
       {application.status === "REPAID" ? (
         <div className="mx-4 mb-3 flex items-start gap-2 rounded-xl border border-sage/25 bg-[#EDF6EF] px-3 py-2 text-[10.5px] leading-relaxed text-sage">
-          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Fully repaid. Thank you. Your credit history on
-          RecoverIQ is up to date.
+          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Fully repaid. Thank you.
         </div>
       ) : null}
 
@@ -586,7 +580,9 @@ function ApplicationCard({
         <div className="border-t border-line-soft px-4 py-3">
           <div className="flex items-center justify-between">
             <p className="text-[9.5px] uppercase tracking-[0.1em] text-muted">Repayment history</p>
-            <span className="text-[9px] text-muted">{paidRepayments.length} payment(s)</span>
+            <span className="text-[9px] text-muted">
+              {paidRepayments.length} {paidRepayments.length === 1 ? "payment" : "payments"}
+            </span>
           </div>
           <ul className="mt-2 space-y-1.5">
             {paidRepayments.slice(0, 4).map((repayment) => (
@@ -742,7 +738,7 @@ function RequestModal({
       description={
         done
           ? "The credit team now has your request."
-          : "Tell us the amount, purpose and tenure. The credit team reviews every request."
+          : "Tell us the amount, purpose and tenure. The credit team reviews it."
       }
     >
       {done ? (
@@ -752,8 +748,8 @@ function RequestModal({
           </span>
           <p className="mt-3 text-[15px] font-semibold">Request received, {done.reference}.</p>
           <p className="mx-auto mt-1 max-w-sm text-[11.5px] leading-relaxed text-muted">
-            You will get a notification when the credit team records a decision. If it approves the request, your EMI
-            and repayment button appear here.
+            You will get a notification when the credit team decides. If approved, your EMI and repayment button
+            appear here.
           </p>
           <Button className="mt-4" onClick={close}>
             Back to portal <ArrowRight className="h-4 w-4" />
@@ -764,7 +760,7 @@ function RequestModal({
           {hasOpenApplication ? (
             <div className="flex items-start gap-2 rounded-xl border border-amber/40 bg-[#FCF5E2] px-3 py-2 text-[11px] text-[#7A5C0E]">
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              You already have an open request. Close it before starting another.
+              You already have an open request. You can request again after the credit team decides.
             </div>
           ) : null}
 
@@ -973,7 +969,7 @@ function RepayModal({
       title={success ? "Payment verified" : "Repay with Razorpay"}
                 description={
             success
-              ? "The gateway signature matched and we updated the balance."
+              ? "Razorpay verified the payment and we updated the balance."
               : `Loan ${application.reference} · outstanding ${formatINR(summary.outstanding)}`
           }
       size="sm"
@@ -1067,10 +1063,6 @@ function RepayModal({
           </Button>
 
           <div className="space-y-1.5 rounded-xl bg-mist/70 p-3 text-[9px] leading-relaxed text-muted">
-            <p className="flex items-center gap-1.5">
-              <ShieldCheck className="h-3 w-3" /> The server checks the Razorpay signature before it credits the
-              payment.
-            </p>
             <p className="flex items-center gap-1.5">
               <CalendarClock className="h-3 w-3" /> The receipt appears in your history immediately.
             </p>

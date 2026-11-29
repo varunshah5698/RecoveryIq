@@ -85,7 +85,7 @@ const FILTERS = [
   { key: "REJECTED", label: "Declined" },
 ] as const;
 
-export function ApplicationsBoard({ applications, viewer }: { applications: ApplicationRow[]; viewer: string }) {
+export function ApplicationsBoard({ applications }: { applications: ApplicationRow[] }) {
   const router = useRouter();
   const toast = useToast();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("ALL");
@@ -135,8 +135,8 @@ export function ApplicationsBoard({ applications, viewer }: { applications: Appl
             </p>
             <h1 className="mt-2 text-[clamp(1.9rem,3vw,2.5rem)] font-medium leading-[1.03]">Loan requests</h1>
             <p className="mt-1.5 max-w-xl text-[12px] leading-relaxed text-white/45">
-              Borrowers request funds from their own portal. Approving a request sets the amount, rate, tenure and
-              EMI. The borrower can then repay through Razorpay. Signed in as {viewer}.
+              Borrowers request funds from their portal. Approving a request sets the amount, rate, tenure and EMI.
+              Repayment runs through Razorpay.
             </p>
           </div>
           <div className="flex items-center gap-2 rounded-2xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5">
@@ -170,7 +170,7 @@ export function ApplicationsBoard({ applications, viewer }: { applications: Appl
       </section>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <div className="inline-flex items-center gap-0.5 rounded-full border border-ink/10 bg-white p-0.5">
+        <div className="flex max-w-full flex-wrap items-center gap-0.5 rounded-full border border-ink/10 bg-white p-0.5">
           {FILTERS.map((item) => (
             <button
               key={item.key}
@@ -207,7 +207,7 @@ export function ApplicationsBoard({ applications, viewer }: { applications: Appl
             <UserRound className="mx-auto h-6 w-6 text-muted" />
             <p className="mt-2 text-[13px] font-semibold">No loan requests</p>
             <p className="mt-1 text-[11px] text-muted">
-              Borrowers can apply from the borrower portal on the sign-in page.
+              Borrowers apply from the borrower portal.
             </p>
           </div>
         ) : (
@@ -244,7 +244,7 @@ export function ApplicationsBoard({ applications, viewer }: { applications: Appl
                     <Tag>{application.reference}</Tag>
                     <Tag>{EMPLOYMENT_LABELS[application.employment] ?? application.employment}</Tag>
                     <Tag>Income {formatINR(application.monthlyIncome)}/mo</Tag>
-                    <Tag>Wants {application.requestedTenure} mo</Tag>
+                    <Tag>Tenure {application.requestedTenure} mo</Tag>
                   </div>
                 </div>
 
@@ -498,13 +498,13 @@ function DecisionModal({
           {loading
             ? "Saving…"
             : mode === "APPROVE"
-              ? "Approve & set EMI"
+              ? "Approve and set EMI"
               : "Decline request"}
           {!loading ? <ArrowRight className="h-4 w-4" /> : null}
         </Button>
         <p className="flex items-start gap-1.5 text-[9px] leading-relaxed text-muted">
           <ShieldCheck className="mt-0.5 h-2.5 w-2.5 shrink-0" />
-          The borrower is notified. Their portal opens Razorpay repayment for the sanctioned amount.
+          The borrower is notified. Their portal shows the EMI and Razorpay repayment.
         </p>
       </form>
     </Modal>

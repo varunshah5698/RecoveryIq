@@ -7,7 +7,7 @@ import { ApplicationsBoard } from "@/components/applications/applications-board"
 export const metadata: Metadata = { title: "Loan requests" };
 
 export default async function ApplicationsPage() {
-  const user = await requireRole(["L2_MANAGER", "L1_MANAGER", "EXECUTIVE"], "/applications");
+  await requireRole(["L2_MANAGER", "L1_MANAGER", "EXECUTIVE"], "/applications");
 
   const applications = await db.loanApplication.findMany({
     orderBy: { createdAt: "desc" },
@@ -19,9 +19,8 @@ export default async function ApplicationsPage() {
   });
 
   return (
-    <main id="main">
+    <div>
       <ApplicationsBoard
-        viewer={user.name}
         applications={applications.map((application) => ({
           id: application.id,
           reference: application.reference,
@@ -49,6 +48,6 @@ export default async function ApplicationsPage() {
           })),
         }))}
       />
-    </main>
+    </div>
   );
 }

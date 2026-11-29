@@ -50,6 +50,10 @@
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
   }
+  @keyframes riq-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
   @keyframes shimmer {
     from { background-position: -200% 0; }
     to { background-position: 200% 0; }
@@ -270,4 +274,498 @@
 
 @utility text-balance {
   text-wrap: balance;
+}
+
+/* ------------------------------------------------------------------ */
+/* Case file: a document on screen, a printed record on paper.         */
+/* ------------------------------------------------------------------ */
+
+.cf-shell {
+  padding: 20px 16px 56px;
+}
+
+.cf-toolbar {
+  display: flex;
+  max-width: 210mm;
+  margin: 0 auto 12px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cf-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid rgba(25, 26, 35, 0.12);
+  border-radius: 999px;
+  background: #fff;
+  padding: 0.35rem 0.65rem;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+.cf-back:hover {
+  border-color: rgba(25, 26, 35, 0.3);
+  color: var(--color-ink);
+}
+
+.cf-toolbar-note {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.cf-print-btn {
+  display: inline-flex;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  background: var(--color-ink);
+  padding: 0 1rem;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #fff;
+}
+.cf-print-btn:hover {
+  background: var(--color-ink-soft);
+}
+
+.cf-page {
+  width: 100%;
+  max-width: 210mm;
+  margin: 0 auto;
+  background: #fff;
+  padding: 16mm 14mm;
+  box-shadow: 0 24px 70px -42px rgba(25, 26, 35, 0.5);
+}
+
+.cf-doc {
+  color: var(--color-ink);
+  font-size: 11px;
+  line-height: 1.5;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Running identity: printed at every section boundary and on every page of
+   the long tables (a browser has no page margin boxes, so it rides the content). */
+.cf-print-only,
+.cf-thead-run {
+  display: none;
+}
+
+.cf-thead-run th {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.cf-masthead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 2px solid var(--color-ink);
+  padding-bottom: 8px;
+}
+
+.cf-wordmark {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.cf-wordmark span {
+  color: var(--color-ink);
+  box-shadow: inset 0 -0.42em 0 var(--color-lime);
+}
+
+.cf-kicker {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.cf-masthead-right {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  text-align: right;
+}
+
+.cf-casecode {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.cf-badge {
+  border: 1px solid rgba(25, 26, 35, 0.35);
+  border-radius: 3px;
+  padding: 0 5px;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cf-titleblock {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px;
+  border-bottom: 1px solid var(--color-line-soft);
+  padding: 10px 0;
+}
+
+.cf-h1 {
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.cf-sub {
+  margin-top: 2px;
+  font-size: 9.5px;
+  color: var(--color-muted);
+}
+
+.cf-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.cf-statement {
+  margin-top: 10px;
+  border-left: 2px solid var(--color-lime-deep);
+  padding-left: 10px;
+  font-size: 9.5px;
+  line-height: 1.55;
+  color: var(--color-muted);
+}
+.cf-statement-tight {
+  margin-top: 6px;
+}
+
+.cf-section {
+  margin-top: 14px;
+  border-top: 1px solid var(--color-ink);
+  padding-top: 6px;
+}
+
+.cf-h2-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cf-h2 {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cf-h2-meta {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.cf-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 22px;
+  margin-top: 4px;
+}
+
+.cf-fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--color-line-soft);
+  padding: 3px 0;
+}
+.cf-fact dt {
+  flex-shrink: 0;
+  font-size: 9px;
+  color: var(--color-muted);
+}
+.cf-fact dd {
+  max-width: 64%;
+  text-align: right;
+  font-size: 9.5px;
+  font-weight: 500;
+}
+
+.cf-table {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: 8.5px;
+}
+.cf-table-spaced {
+  margin-top: 12px;
+}
+.cf-table th {
+  border-bottom: 1px solid var(--color-ink);
+  padding: 3px 6px;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.cf-table td {
+  border-bottom: 1px solid var(--color-line-soft);
+  padding: 3px 6px;
+  vertical-align: top;
+}
+.cf-table th:first-child,
+.cf-table td:first-child {
+  padding-left: 0;
+}
+.cf-table th:last-child,
+.cf-table td:last-child {
+  padding-right: 0;
+}
+.cf-right {
+  text-align: right;
+}
+.cf-muted {
+  color: var(--color-muted);
+}
+.cf-quote {
+  font-style: italic;
+  color: rgba(25, 26, 35, 0.78);
+}
+.cf-audit td {
+  font-size: 7.5px;
+}
+.cf-audit td:nth-child(6) {
+  color: rgba(25, 26, 35, 0.75);
+}
+
+.cf-note {
+  margin-top: 5px;
+  font-size: 8px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.cf-explain {
+  margin-top: 4px;
+  font-size: 8.5px;
+  line-height: 1.5;
+  color: rgba(25, 26, 35, 0.75);
+}
+
+.cf-empty {
+  margin-top: 5px;
+  font-size: 9px;
+  font-style: italic;
+  color: var(--color-muted);
+}
+
+.cf-controls {
+  margin-top: 5px;
+  display: grid;
+  gap: 3px;
+  padding-left: 14px;
+  list-style: disc;
+  font-size: 9px;
+  line-height: 1.5;
+  color: rgba(25, 26, 35, 0.72);
+}
+
+.cf-signoff {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: 14px;
+}
+.cf-signoff-name {
+  margin-top: 4px;
+  border-bottom: 1px solid var(--color-ink);
+  padding-bottom: 10px;
+  font-size: 10px;
+  font-weight: 500;
+}
+.cf-signline {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.cf-doc-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  border-top: 1px solid var(--color-ink);
+  padding-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+@media (max-width: 720px) {
+  .cf-facts,
+  .cf-titleblock,
+  .cf-signoff {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cf-masthead {
+    flex-direction: column;
+  }
+  .cf-masthead-right {
+    justify-items: start;
+    text-align: left;
+  }
+  .cf-toolbar-note {
+    display: none;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 18mm 15mm 16mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .cf-shell {
+    padding: 0 !important;
+  }
+  .cf-toolbar,
+  .cf-noprint {
+    display: none !important;
+  }
+  .cf-page {
+    width: auto;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  .cf-doc {
+    font-size: 9pt;
+    line-height: 1.45;
+  }
+
+  .cf-print-only {
+    display: inline;
+  }
+  .cf-thead-run {
+    display: table-row;
+  }
+  .cf-thead-run th {
+    border-bottom: 1px solid #dedee2;
+    padding-bottom: 1mm;
+    font-size: 6.5pt;
+  }
+
+  .cf-masthead,
+  .cf-titleblock,
+  .cf-statement {
+    break-after: avoid;
+  }
+
+  .cf-h1 {
+    font-size: 17pt;
+  }
+  .cf-h2 {
+    font-size: 7.5pt;
+  }
+  .cf-h2-row {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+  .cf-sub,
+  .cf-fact dt,
+  .cf-fact dd,
+  .cf-controls,
+  .cf-empty {
+    font-size: 8pt;
+  }
+  .cf-statement,
+  .cf-note {
+    font-size: 7.5pt;
+  }
+
+  .cf-section {
+    margin-top: 4mm;
+    break-inside: auto;
+  }
+  .cf-facts {
+    break-inside: avoid;
+  }
+
+  /* Never split a table row, and repeat the header row on every page. */
+  .cf-table {
+    break-inside: auto;
+    font-size: 7.5pt;
+  }
+  .cf-table thead {
+    display: table-header-group;
+  }
+  .cf-table tr,
+  .cf-table td,
+  .cf-table th {
+    break-inside: avoid;
+  }
+  /* Short tables stay whole; only the long logs are allowed to flow. */
+  .cf-table {
+    break-inside: avoid;
+  }
+  .cf-table.cf-long {
+    break-inside: auto;
+  }
+  .cf-table + .cf-note,
+  .cf-explain {
+    break-before: avoid;
+  }
+  .cf-table th {
+    font-size: 6.5pt;
+  }
+  .cf-audit td {
+    font-size: 6.8pt;
+  }
+
+  .cf-signoff,
+  .cf-doc-foot,
+  .cf-keep {
+    break-inside: avoid;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
