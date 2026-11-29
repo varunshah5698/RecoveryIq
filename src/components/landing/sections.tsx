@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   motion,
   useInView,
   useReducedMotion,
+  useMotionValue,
   useScroll,
   useSpring,
   useTransform,
@@ -13,6 +14,7 @@ import {
 } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { Magnetic } from "@/components/fx/interactions";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { MaskLines, Reveal } from "./reveal";
 import { ScorePanel } from "./score-panel";
 import { PixelCanvas } from "@/components/fx/pixel-canvas";
@@ -403,7 +405,7 @@ function PortfolioWall() {
   );
 }
 
-function ModuleCard({ module, index }: { module: (typeof MODULES)[number]; index: number }) {
+function ModuleCard({ module, index, rail = false }: { module: (typeof MODULES)[number]; index: number; rail?: boolean }) {
   const reduced = useReducedMotion();
   const ref = useRef<HTMLAnchorElement>(null);
 
@@ -416,12 +418,12 @@ function ModuleCard({ module, index }: { module: (typeof MODULES)[number]; index
   };
 
   return (
-    <li className="bg-[#0b0c11]">
+    <li className={cn("bg-[#0b0c11]", rail && "h-[min(64vh,500px)] w-[380px] shrink-0 border border-white/10")}>
       <motion.div
         className="h-full"
         style={{ transformPerspective: 1100 }}
-        initial={reduced ? false : { opacity: 0, y: 42, rotateX: 14, scale: 0.97 }}
-        whileInView={reduced ? undefined : { opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+        initial={rail || reduced ? false : { opacity: 0, y: 42, rotateX: 14, scale: 0.97 }}
+        whileInView={rail || reduced ? undefined : { opacity: 1, y: 0, rotateX: 0, scale: 1 }}
         viewport={{ once: true, margin: "-60px" }}
         transition={{ duration: 0.8, delay: (index % 3) * 0.07, ease: EASE }}
       >
@@ -452,6 +454,25 @@ function ModuleCard({ module, index }: { module: (typeof MODULES)[number]; index
           <span className="pointer-events-none absolute right-0 top-0 h-2 w-2 bg-lime opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
           <span className="pointer-events-none absolute bottom-0 left-0 h-2 w-2 bg-lime opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
           <span className="pointer-events-none absolute bottom-0 right-0 h-2 w-2 bg-lime opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+          {rail ? (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 opacity-[0.06]"
+              style={{
+                backgroundImage:
+                  "linear-gradient(rgba(185,255,102,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(185,255,102,0.8) 1px, transparent 1px)",
+                backgroundSize: "18px 18px",
+              }}
+            />
+          ) : null}
+          {rail ? (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 select-none font-mono text-[8rem] leading-none tracking-[-0.06em] text-white/[0.03]"
+            >
+              {String(index + 1).padStart(2, "0")}
+            </span>
+          ) : null}
 
           <div className="relative flex items-start justify-between gap-4">
             <motion.span
@@ -462,6 +483,15 @@ function ModuleCard({ module, index }: { module: (typeof MODULES)[number]; index
             </motion.span>
             <ArrowUpRight className="h-4 w-4 text-white/25 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-lime" />
           </div>
+
+          {rail ? (
+            <div className="pointer-events-none mx-auto grid w-[236px] grid-cols-12 gap-1" aria-hidden>
+              {Array.from({ length: 48 }).map((_, cell) => {
+                const lit = (cell * 7 + index * 11) % 13 < 6;
+                return <span key={cell} className={cn("h-2 w-2", lit ? "bg-lime/55" : "bg-white/[0.06]")} />;
+              })}
+            </div>
+          ) : null}
 
           <div className="relative">
             <p className="max-w-[24ch] text-[14.5px] font-medium leading-snug text-white">{module.name}</p>
@@ -493,9 +523,52 @@ function ModuleCard({ module, index }: { module: (typeof MODULES)[number]; index
   );
 }
 
+function DemoCard({ rail = false }: { rail?: boolean }) {
+  const reduced = useReducedMotion();
+
+  return (
+    <li className={cn("bg-lime", rail && "h-[min(64vh,500px)] w-[380px] shrink-0 border border-ink/15")}>
+              <motion.div
+                className="h-full"
+                initial={rail || reduced ? false : { opacity: 0, y: 42, rotateX: 14, scale: 0.97 }}
+                whileInView={rail || reduced ? undefined : { opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.8, delay: 0.14, ease: EASE }}
+                style={{ transformPerspective: 1100 }}
+              >
+                <Link
+                  href="/login?next=/dashboard"
+                  className="group relative flex h-full min-h-[178px] flex-col justify-between gap-8 overflow-hidden px-5 py-5 text-ink transition-colors hover:bg-lime-deep sm:px-6 sm:py-6"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="font-mono text-[10px] tabular-nums text-ink/50">09</span>
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  </div>
+                  <div>
+                    <p className="max-w-[20ch] text-[15px] font-medium leading-snug">
+                      Walk the whole trail in the demo
+                    </p>
+                    <p className="mt-2 max-w-[32ch] text-[12.5px] leading-[1.55] text-ink/65">
+                      Four accounts, one per role. Import, score, assign, verify.
+                    </p>
+                  </div>
+                  <span
+                    className="pointer-events-none absolute -bottom-10 -right-8 h-32 w-32 rounded-full border border-ink/15 transition-transform duration-500 group-hover:scale-125"
+                    aria-hidden
+                  />
+                </Link>
+              </motion.div>
+    </li>  );
+}
+
 export function ModulesSection() {
   const section = useRef<HTMLElement>(null);
   const grid = useRef<HTMLDivElement>(null);
+  const rail = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLUListElement>(null);
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const [distance, setDistance] = useState(0);
+  const [railPct, setRailPct] = useState(0);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: section, offset: ["start end", "end start"] });
   const { scrollYProgress: gridProgress } = useScroll({ target: grid, offset: ["start end", "end start"] });
@@ -503,6 +576,38 @@ export function ModulesSection() {
   const wordY = useTransform(scrollYProgress, [0, 1], [40, -40]);
   const ruleScale = useTransform(scrollYProgress, [0.05, 0.45], [0, 1]);
   const scanTop = useTransform(gridProgress, [0.08, 0.92], ["-12%", "112%"]);
+  const railX = useMotionValue(0);
+
+  const setTrack = useCallback((node: HTMLUListElement | null) => {
+    track.current = node;
+    if (node) setDistance(Math.max(0, node.scrollWidth - window.innerWidth));
+  }, []);
+
+  useEffect(() => {
+    const measure = () => {
+      const el = track.current;
+      if (el) setDistance(Math.max(0, el.scrollWidth - window.innerWidth));
+    };
+    const onScroll = () => {
+      const el = rail.current;
+      if (!el || !isDesktop) return;
+      const rect = el.getBoundingClientRect();
+      const total = Math.max(1, el.offsetHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, -rect.top / total));
+      railX.set(-progress * distance);
+      setRailPct(Math.round(progress * 100));
+    };
+    measure();
+    onScroll();
+    window.addEventListener("resize", measure);
+    window.addEventListener("resize", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [distance, isDesktop, railX]);
 
   return (
     <section id="platform" ref={section} className="relative scroll-mt-16 bg-stock">
@@ -563,7 +668,7 @@ export function ModulesSection() {
       </div>
 
       {/* The grid */}
-      <div ref={grid} data-nav-dark className="relative overflow-hidden bg-[#0b0c11] text-white">
+      <div ref={grid} data-nav-dark className="relative overflow-x-clip bg-[#0b0c11] text-white">
         <div className="pointer-events-none absolute inset-0 opacity-[0.1]">
           <PixelCanvas
             id="scifi/scanner"
@@ -587,7 +692,7 @@ export function ModulesSection() {
           09
         </motion.span>
 
-        <div className="relative mx-auto max-w-[1200px] px-6 py-12 lg:px-10 lg:py-16">
+        <div className="relative mx-auto max-w-[1200px] px-6 py-12 lg:hidden lg:px-10 lg:py-16">
           <div className="flex flex-wrap items-end justify-between gap-3 border-t border-white/10 pt-5">
             <p className="font-mono text-[10px] uppercase leading-none tracking-[0.14em] text-white/35">
               What sits under each step
@@ -604,47 +709,60 @@ export function ModulesSection() {
           />
 
           <ul
-            className="relative mt-8 grid gap-px border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3"
+            className="relative mt-8 grid gap-px border border-white/10 bg-white/10 sm:grid-cols-2"
             style={{ perspective: 1200 }}
           >
             {MODULES.map((module, index) => (
               <ModuleCard key={module.name} module={module} index={index} />
             ))}
 
-            <li className="bg-lime">
-              <motion.div
-                className="h-full"
-                initial={reduced ? false : { opacity: 0, y: 42, rotateX: 14, scale: 0.97 }}
-                whileInView={reduced ? undefined : { opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.8, delay: 0.14, ease: EASE }}
-                style={{ transformPerspective: 1100 }}
-              >
-                <Link
-                  href="/login?next=/dashboard"
-                  className="group relative flex h-full min-h-[178px] flex-col justify-between gap-8 overflow-hidden px-5 py-5 text-ink transition-colors hover:bg-lime-deep sm:px-6 sm:py-6"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <span className="font-mono text-[10px] tabular-nums text-ink/50">09</span>
-                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                  </div>
-                  <div>
-                    <p className="max-w-[20ch] text-[15px] font-medium leading-snug">
-                      Walk the whole trail in the demo
-                    </p>
-                    <p className="mt-2 max-w-[32ch] text-[12.5px] leading-[1.55] text-ink/65">
-                      Four accounts, one per role. Import, score, assign, verify.
-                    </p>
-                  </div>
-                  <span
-                    className="pointer-events-none absolute -bottom-10 -right-8 h-32 w-32 rounded-full border border-ink/15 transition-transform duration-500 group-hover:scale-125"
-                    aria-hidden
-                  />
-                </Link>
-              </motion.div>
-            </li>
+            <DemoCard />
           </ul>
         </div>
+
+        {/* Desktop: vertical scroll pans the module rail horizontally. */}
+        <div ref={rail} data-distance={distance} className="relative hidden h-[260vh] lg:block">
+          <div className="sticky top-16 flex h-[calc(100svh-4rem)] flex-col overflow-hidden bg-[#0b0c11]">
+            <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-6 py-4 lg:px-10">
+              <p className="font-mono text-[10px] uppercase leading-none tracking-[0.14em] text-white/35">
+                What sits under each step
+              </p>
+              <p className="font-mono text-[10px] uppercase leading-none tracking-[0.14em] text-white/35">
+                Scroll to pan <span className="text-lime">→</span> <span className="ml-2 text-white/20">{railPct}%</span>
+              </p>
+            </div>
+            <div className="relative min-h-0 flex-1 overflow-hidden">
+              <motion.ul
+                ref={setTrack}
+                style={{ x: reduced ? 0 : railX }}
+                className="flex h-full items-center gap-3 pl-6 pr-[42vw] lg:pl-10"
+              >
+                {MODULES.map((module, index) => (
+                  <ModuleCard key={module.name} module={module} index={index} rail />
+                ))}
+                <DemoCard rail />
+              </motion.ul>
+              <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#0b0c11] to-transparent" />
+              <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-[#0b0c11] to-transparent" />
+            </div>
+            <div className="shrink-0 border-t border-white/10 px-6 py-3 lg:px-10">
+              <div className="h-1.5 overflow-hidden bg-white/10">
+                <motion.div
+                  className="h-full origin-left bg-lime"
+                  style={{
+                    scaleX: railPct / 100,
+                    backgroundImage: "repeating-linear-gradient(to right, #b9ff66 0 6px, transparent 6px 8px)",
+                  }}
+                />
+              </div>
+              <div className="mt-2 flex items-center justify-between font-mono text-[8.5px] uppercase tracking-[0.12em] text-white/30">
+                <span>09 panels · one case record</span>
+                <span>Vertical scroll drives the rail</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div aria-hidden className="relative flex h-2 w-full overflow-hidden">
           {Array.from({ length: 48 }).map((_, index) => (
             <span key={index} className={cn("h-full flex-1", index % 2 === 0 ? "bg-lime" : "bg-[#0b0c11]")} />
