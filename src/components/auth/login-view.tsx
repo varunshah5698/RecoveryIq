@@ -24,6 +24,7 @@ import { Logo } from "@/components/ui/logo";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input } from "@/components/ui/input";
 import { PortalGate } from "@/components/auth/portal-gate";
+import { PixelAmbient } from "@/components/fx/pixel-ambient";
 import { cn } from "@/lib/utils";
 
 const DEMO_ACCOUNTS = [
@@ -191,6 +192,20 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
       <aside className="relative hidden overflow-hidden bg-lime p-10 lg:flex lg:flex-col lg:justify-between">
         <div className="absolute inset-0 dot-grid-lime opacity-30" aria-hidden />
         <div
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            maskImage: "linear-gradient(to top, transparent 0%, #000 20%)",
+            WebkitMaskImage: "linear-gradient(to top, transparent 0%, #000 20%)",
+          }}
+          aria-hidden
+        >
+          <PixelAmbient
+            layers={[
+              { id: "weather/aurora", palette: "ink", opacity: 0.22, blend: "multiply", speed: 0.3 },
+            ]}
+          />
+        </div>
+        <div
           className="absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full border border-ink/15"
           aria-hidden
         />
@@ -256,13 +271,27 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
       </aside>
 
       {/* ------------------------------------------------------------- forms */}
-      <main id="main" className="flex min-h-[100dvh] flex-col px-5 py-6 sm:px-10 lg:px-12">
-        <div className="flex items-center justify-between lg:hidden">
+      <main id="main" className="relative isolate flex min-h-[100dvh] flex-col overflow-hidden px-5 py-6 sm:px-10 lg:px-12">
+        <div
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            maskImage: "linear-gradient(to top, transparent 0%, #000 20%)",
+            WebkitMaskImage: "linear-gradient(to top, transparent 0%, #000 20%)",
+          }}
+          aria-hidden
+        >
+          <PixelAmbient
+            layers={[
+              { id: "weather/aurora", palette: "ink", opacity: 0.1, blend: "multiply", speed: 0.25 },
+            ]}
+          />
+        </div>
+        <div className="relative z-10 flex items-center justify-between lg:hidden">
           <Logo href="/" />
           <span className="rounded-full bg-mist px-2.5 py-1 text-[10px] font-medium text-muted">Demo</span>
         </div>
 
-        <div className="mx-auto flex w-full max-w-[470px] flex-1 flex-col justify-center py-8">
+        <div className="relative z-10 mx-auto flex w-full max-w-[470px] flex-1 flex-col justify-center py-8">
           <div className="flex items-end justify-between gap-3">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
