@@ -17,6 +17,7 @@ import { Kpi } from "@/components/ui/kpi";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Pill } from "@/components/ui/badge";
 import { CampaignRowActions, CampaignToolbar } from "@/components/digital/campaign-actions";
+import { WhatsAppTest } from "@/components/digital/whatsapp-test";
 import { DigitalIntelligence } from "@/components/digital/digital-intel";
 import { formatDateTime, formatINR, formatNumber, formatPercent, parseJson } from "@/lib/utils";
 import { gazettedHolidayOn, holidaysOn, istDateLabel, nextWorkingDay } from "@/lib/holidays";
@@ -83,12 +84,17 @@ export default async function DigitalPage() {
             <Pill tone="white">Sandbox provider · no real delivery</Pill>
           </>
         }
-        actions={<CampaignToolbar
-          templates={templates.map((t) => ({ id: t.id, name: t.name, channel: t.channel, language: t.language }))}
-          portfolios={(await db.portfolio.findMany({ select: { id: true, name: true } })).map((p) => ({ id: p.id, name: p.name }))}
-          canCreate={can(user.role, "digital.createCampaign")}
-          canApprove={can(user.role, "digital.approveCampaign")}
-        />}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            {user.role === "EXECUTIVE" ? <WhatsAppTest /> : null}
+            <CampaignToolbar
+              templates={templates.map((t) => ({ id: t.id, name: t.name, channel: t.channel, language: t.language }))}
+              portfolios={(await db.portfolio.findMany({ select: { id: true, name: true } })).map((p) => ({ id: p.id, name: p.name }))}
+              canCreate={can(user.role, "digital.createCampaign")}
+              canApprove={can(user.role, "digital.approveCampaign")}
+            />
+          </div>
+        }
       />
 
       {holidayToday ? (

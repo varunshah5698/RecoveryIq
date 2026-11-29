@@ -9,9 +9,11 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as http from "../http.js";
 import type * as lib_audit from "../lib/audit.js";
 import type * as lib_guard from "../lib/guard.js";
 import type * as migrate from "../migrate.js";
+import type * as whatsapp from "../whatsapp.js";
 
 import type {
   ApiFromModules,
@@ -21,9 +23,11 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  http: typeof http;
   "lib/audit": typeof lib_audit;
   "lib/guard": typeof lib_guard;
   migrate: typeof migrate;
+  whatsapp: typeof whatsapp;
 }>;
 
 /**

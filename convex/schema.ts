@@ -328,7 +328,8 @@ export default defineSchema({
   })
     .index("by_case", ["caseId"])
     .index("by_campaign", ["campaignId"])
-    .index("by_status", ["status"]),
+    .index("by_status", ["status"])
+    .index("by_provider_ref", ["providerRef"]),
 
   communicationPreferences: defineTable({
     borrowerId: v.id("borrowers"),
@@ -550,4 +551,43 @@ export default defineSchema({
   })
     .index("by_status_due_at", ["status", "dueAt"])
     .index("by_case", ["caseId"]),
+
+  whatsappInboundMessages: defineTable({
+    waMessageId: v.string(),
+    from: v.string(),
+    contactName: v.optional(v.string()),
+    type: v.string(),
+    text: v.optional(v.string()),
+    timestamp: v.number(),
+    phoneNumberId: v.optional(v.string()),
+    wabaId: v.optional(v.string()),
+    raw: v.string(),
+    receivedAt: v.number(),
+  })
+    .index("by_wa_message", ["waMessageId"])
+    .index("by_from", ["from"]),
+
+  whatsappStatusEvents: defineTable({
+    waMessageId: v.string(),
+    status: v.string(),
+    recipient: v.string(),
+    timestamp: v.number(),
+    phoneNumberId: v.optional(v.string()),
+    error: v.optional(v.string()),
+    receivedAt: v.number(),
+  })
+    .index("by_wa_message", ["waMessageId"])
+    .index("by_status", ["status"]),
+
+  whatsappConsents: defineTable({
+    borrowerId: v.id("borrowers"),
+    status: v.string(), // OPTED_IN | OPTED_OUT
+    source: v.string(), // SIGNUP | AGENT | INBOUND_STOP | ADMIN
+    evidence: v.optional(v.string()),
+    phoneMasked: v.optional(v.string()),
+    recordedAt: v.number(),
+  })
+    .index("by_borrower", ["borrowerId"])
+    .index("by_status", ["status"]),
 });
+

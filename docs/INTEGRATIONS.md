@@ -47,6 +47,45 @@ Campaign sends remain sandboxed until a sender domain is verified, a WhatsApp te
 is approved, and borrower opt-in is recorded. Do not wire live sends into campaigns
 before that.
 
+## WhatsApp Cloud API
+
+The Convex backend now has:
+
+- `GET /api/webhooks/whatsapp` — Meta verification (deployed and verified).
+- `POST /api/webhooks/whatsapp` — HMAC-SHA256 signature check, inbound message storage,
+  delivery-status storage, and outbound status updates. Fails closed until
+  `WHATSAPP_APP_SECRET` is set.
+- `whatsapp.ingest`, `whatsapp.recordConsent`, `whatsapp.consentForBorrower`,
+  `whatsapp.recentEvents`, `whatsapp.sendTestTemplate`.
+- An executive-only **Test WhatsApp** button on the digital page. It sends one message
+  to `WHATSAPP_TEST_TO` using the template from the deployment env. It never accepts an
+  arbitrary recipient from the browser.
+
+Convex environment variables:
+
+```
+WHATSAPP_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+WHATSAPP_BUSINESS_ACCOUNT_ID=
+WHATSAPP_APP_SECRET=
+WHATSAPP_VERIFY_TOKEN=
+WHATSAPP_TEST_TO=
+WHATSAPP_TEMPLATE_NAME=
+WHATSAPP_TEMPLATE_LANG=
+WHATSAPP_TEMPLATE_PARAMS=
+```
+
+Webhook callback URL for the Meta app:
+
+`https://colorless-shrimp-292.convex.site/api/webhooks/whatsapp`
+
+Configure it in Meta → WhatsApp → Configuration, subscribe to `messages`, and use the
+same value as `WHATSAPP_VERIFY_TOKEN`.
+
+Campaign sending remains sandboxed. Do not switch it to live until the sender is
+approved, recipient opt-in is recorded through `whatsapp.recordConsent`, and a separate
+authorization is given.
+
 ## Recommended next (no key required)
 
 ### Razorpay IFSC lookup
