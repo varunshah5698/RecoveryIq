@@ -24,7 +24,7 @@ import { Logo } from "@/components/ui/logo";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input } from "@/components/ui/input";
 import { PortalGate } from "@/components/auth/portal-gate";
-import { PixelAmbient } from "@/components/fx/pixel-ambient";
+import { PixelCanvas } from "@/components/fx/pixel-canvas";
 import { cn } from "@/lib/utils";
 
 const DEMO_ACCOUNTS = [
@@ -191,21 +191,14 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
       {/* ------------------------------------------------------- brand panel */}
       <aside className="relative hidden overflow-hidden bg-ink p-10 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="absolute inset-0 field-grid-night opacity-40" aria-hidden />
-        <div
-          className="pointer-events-none absolute inset-0 z-0"
-          style={{
-            maskImage: "linear-gradient(to top, transparent 0%, #000 20%)",
-            WebkitMaskImage: "linear-gradient(to top, transparent 0%, #000 20%)",
-          }}
-          aria-hidden
-        >
-          <PixelAmbient
-            layers={[
-              { id: "weather/aurora", palette: "lime", opacity: 0.5, blend: "screen", speed: 0.45 },
-              { id: "weather/fireflies", palette: "lime", opacity: 0.85, blend: "plus-lighter", speed: 0.65 },
-            ]}
-          />
-        </div>
+        <PixelCanvas
+          id="weather/shooting-stars"
+          palette="lime"
+          speed={0.45}
+          loop
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+          style={{ opacity: 0.9, mixBlendMode: "screen" }}
+        />
         <div
           className="pointer-events-none absolute left-1/2 top-[38%] z-0 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime/[0.07] blur-[90px]"
           aria-hidden
@@ -231,6 +224,17 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
         </div>
 
         <div className="relative z-10">
+          <div
+            className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[320px] w-[430px] -translate-x-1/2 opacity-60"
+            style={{
+              maskImage: "radial-gradient(closest-side, #000 55%, transparent 100%)",
+              WebkitMaskImage: "radial-gradient(closest-side, #000 55%, transparent 100%)",
+              mixBlendMode: "screen",
+            }}
+            aria-hidden
+          >
+            <PixelCanvas id="arcane/rune-circle" palette="lime" speed={0.7} loop className="h-full w-full" />
+          </div>
           <PortalGate active={portal} />
 
           <h1 className="mt-7 max-w-[18ch] text-[clamp(2.3rem,3.4vw,3.2rem)] font-medium leading-[0.98] text-white">
@@ -281,24 +285,6 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
 
       {/* ------------------------------------------------------------- forms */}
       <main id="main" className="relative isolate flex min-h-[100dvh] flex-col overflow-hidden px-5 py-6 sm:px-10 lg:px-12">
-        <div
-          className="pointer-events-none absolute inset-0 z-0"
-          style={{
-            maskImage: "linear-gradient(to top, transparent 0%, #000 20%)",
-            WebkitMaskImage: "linear-gradient(to top, transparent 0%, #000 20%)",
-          }}
-          aria-hidden
-        >
-          <PixelAmbient
-            layers={[
-              { id: "weather/fireflies", palette: "lime", opacity: 0.16, blend: "normal", speed: 0.35 },
-            ]}
-          />
-        </div>
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-36 bg-gradient-to-t from-white via-white/90 to-transparent"
-          aria-hidden
-        />
         <div className="relative z-10 flex items-center justify-between lg:hidden">
           <Logo href="/" />
           <span className="rounded-full bg-mist px-2.5 py-1 text-[10px] font-medium text-muted">Demo</span>
