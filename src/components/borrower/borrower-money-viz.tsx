@@ -117,6 +117,68 @@ export function StackedMonths({
   );
 }
 
+export function SplitDonut({
+  segments,
+  centerValue,
+  centerLabel,
+  size = 156,
+  stroke = 15,
+  className,
+}: {
+  segments: { label: string; value: number; color: string }[];
+  centerValue: string;
+  centerLabel: string;
+  size?: number;
+  stroke?: number;
+  className?: string;
+}) {
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const total = segments.reduce((sum, segment) => sum + segment.value, 0);
+  let consumed = 0;
+
+  return (
+    <div className={cn("relative", className)} style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden>
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="rgba(25,26,35,0.07)"
+          strokeWidth={stroke}
+        />
+        {total > 0
+          ? segments
+              .filter((segment) => segment.value > 0)
+              .map((segment) => {
+                const length = (segment.value / total) * circumference;
+                const offset = consumed;
+                consumed += length;
+                return (
+                  <circle
+                    key={segment.label}
+                    cx={size / 2}
+                    cy={size / 2}
+                    r={radius}
+                    fill="none"
+                    stroke={segment.color}
+                    strokeWidth={stroke}
+                    strokeDasharray={`${length} ${circumference}`}
+                    strokeDashoffset={-offset}
+                  />
+                );
+              })
+          : null}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <p className="num text-[18px] font-semibold leading-none">{centerValue}</p>
+        <p className="mt-1 font-mono text-[7.5px] uppercase tracking-[0.12em] text-muted">{centerLabel}</p>
+      </div>
+    </div>
+  );
+}
+
 
 export function BalanceCurve({
   points,

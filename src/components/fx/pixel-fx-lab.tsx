@@ -105,7 +105,10 @@ function Stage({
   onNext: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#05060a]/85 p-4 backdrop-blur-md">
+    <div
+      data-pixel-stage=""
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#05060a]/85 p-4 backdrop-blur-md"
+    >
       <div className="relative w-full max-w-3xl overflow-hidden rounded-xl border border-white/12 bg-[#0b0c11]">
         <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2.5">
           <div className="flex min-w-0 items-center gap-2">
@@ -144,7 +147,13 @@ function Stage({
             options={{ flip }}
             loop
             className="h-full w-full"
-            style={{ width: "100%", height: "100%", objectFit: "contain" }}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "contain",
+              transform: "scale(1.75)",
+              transformOrigin: "center",
+            }}
           />
         </div>
 
@@ -201,7 +210,7 @@ export function PixelFxLab() {
   const openIndex = openId ? filtered.indexOf(openId) : -1;
 
   return (
-    <section id="fx" className="relative border-t border-ink/10 bg-stock-deep">
+    <section id="fx" className="relative scroll-mt-28 border-t border-ink/10 bg-stock-deep">
       <div className="mx-auto max-w-[1240px] px-6 py-16 lg:px-10 lg:py-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-xl">
@@ -282,7 +291,7 @@ export function PixelFxLab() {
                 step={0.25}
                 value={speed}
                 onChange={(e) => setSpeed(Number(e.target.value))}
-                className="h-1 w-20 cursor-pointer accent-ink"
+                className="h-1 w-20 cursor-pointer appearance-none rounded-full bg-ink/15 accent-ink"
                 aria-label="Playback speed"
               />
               <span className="w-9 font-mono text-[10px] tabular-nums text-ink/55">{speed.toFixed(2)}×</span>
@@ -297,7 +306,7 @@ export function PixelFxLab() {
                 step={1}
                 value={scale}
                 onChange={(e) => setScale(Number(e.target.value))}
-                className="h-1 w-16 cursor-pointer accent-ink"
+                className="h-1 w-16 cursor-pointer appearance-none rounded-full bg-ink/15 accent-ink"
                 aria-label="Pixel scale"
               />
               <span className="w-6 font-mono text-[10px] tabular-nums text-ink/55">{scale}×</span>

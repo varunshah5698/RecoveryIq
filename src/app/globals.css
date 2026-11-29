@@ -82,6 +82,39 @@
 }
 
 @layer base {
+  html[data-motion="calm"] *,
+  html[data-motion="calm"] *::before,
+  html[data-motion="calm"] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  html[data-density="compact"] {
+    --riq-density: 0.72;
+  }
+  .riq-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 9999px;
+    background: var(--color-ink);
+    border: 2px solid var(--color-stock);
+    box-shadow: 0 0 0 1px rgba(25, 26, 35, 0.35);
+    cursor: pointer;
+    transition: transform 120ms ease;
+  }
+  .riq-range::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  .riq-range::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border-radius: 9999px;
+    background: var(--color-ink);
+    border: 2px solid var(--color-stock);
+    box-shadow: 0 0 0 1px rgba(25, 26, 35, 0.35);
+    cursor: pointer;
+  }
+
   * {
     border-color: var(--color-line-soft);
   }
@@ -192,7 +225,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.5;
+    opacity: calc(0.5 * var(--riq-grain, 0.5) * 2);
     mix-blend-mode: multiply;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
   }
@@ -202,7 +235,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.32;
+    opacity: calc(0.32 * var(--riq-grain, 0.5) * 2);
     mix-blend-mode: screen;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E");
   }

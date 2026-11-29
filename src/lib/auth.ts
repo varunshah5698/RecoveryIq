@@ -60,10 +60,19 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const payload = await verifySession(token);
   if (!payload) return null;
 
-  const user = await convexClient().query(api.auth.sessionUser, {
-    key: authBridgeKey(),
-    userId: payload.sub,
-  });
+  const client = convexClient();
+  const key = authBridgeKey();
+  let user = await client.query(api.auth.sessionUser, { key, userId: payload.sub });
+  if (!user) {
+    // The id inside the token can drift from the live row (the SQLite data is
+    // reseeded). Resolve the same account by the signed-in email so a stale id
+    // no longer breaks the page and the API separately.
+    const email = payload.email.trim().toLowerCase();
+    if (!email) return null;
+    const bridge = await client.query(api.auth.loginLookup, { key, email });
+    if (!bridge || !bridge.active) return null;
+    user = await client.query(api.auth.sessionUser, { key, userId: bridge.id });
+  }
   if (!user || !user.active) return null;
 
   return {

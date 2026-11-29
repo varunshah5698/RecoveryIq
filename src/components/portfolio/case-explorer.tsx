@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpDown, Download, RefreshCw, Search, SlidersHorizontal, X } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Button } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { RiskBadge, StatusBadge, ChannelBadge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
@@ -94,6 +94,7 @@ export function CaseExplorer({
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const reduced = useReducedMotion();
 
@@ -111,6 +112,7 @@ export function CaseExplorer({
     async function load() {
       setLoading(true);
       setError(null);
+      setAuthError(false);
       try {
         const params = new URLSearchParams({
           q: debouncedQ,
@@ -124,6 +126,10 @@ export function CaseExplorer({
         });
         const response = await fetch(`/api/cases?${params}`, { signal: controller.signal });
         const payload = await response.json();
+        if (response.status === 401) {
+          setAuthError(true);
+          throw new Error(payload.error ?? "Your session is out of date.");
+        }
         if (!response.ok) throw new Error(payload.error ?? "Unable to load cases.");
         setRows(payload.data.rows);
         setTotal(payload.data.total);
@@ -316,10 +322,18 @@ export function CaseExplorer({
       {error ? (
         <div className="px-6 py-14 text-center">
           <p className="text-[13px] font-semibold text-coral">{error}</p>
-          <p className="mt-1 text-[11.5px] text-muted">The case list could not be loaded.</p>
-          <Button variant="outline" size="sm" className="mt-3" onClick={() => setReloadKey((k) => k + 1)}>
-            Try again
-          </Button>
+          <p className="mt-1 text-[11.5px] text-muted">
+            {authError ? "Sign in again to load your cases." : "The case list could not be loaded."}
+          </p>
+          {authError ? (
+            <Link href="/login?next=/portfolio" className={cn(buttonStyles("primary", "sm"), "mt-3")}>
+              Sign in again
+            </Link>
+          ) : (
+            <Button variant="outline" size="sm" className="mt-3" onClick={() => setReloadKey((k) => k + 1)}>
+              Try again
+            </Button>
+          )}
         </div>
       ) : (
         <div className="scrollbar-thin overflow-x-auto">

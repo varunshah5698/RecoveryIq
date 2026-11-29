@@ -171,18 +171,25 @@ export function CountUp({
 export function PixelTicker({
   items,
   speed = 42,
+  tone = "light",
   className,
 }: {
   items: string[];
   speed?: number;
+  tone?: "light" | "dark";
   className?: string;
 }) {
   const [paused, setPaused] = useState(false);
   const row = [...items, ...items];
+  const dark = tone === "dark";
 
   return (
     <div
-      className={cn("relative overflow-hidden border-y border-ink/10 bg-white", className)}
+      className={cn(
+        "relative overflow-hidden border-y",
+        dark ? "border-white/10 bg-transparent" : "border-ink/10 bg-white",
+        className
+      )}
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
     >
@@ -194,8 +201,14 @@ export function PixelTicker({
         }}
       >
         {row.map((item, i) => (
-          <span key={i} className="flex shrink-0 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.1em] text-ink/45">
-            <span className="h-1 w-1 bg-lime ring-1 ring-ink/20" />
+          <span
+            key={i}
+            className={cn(
+              "flex shrink-0 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.1em]",
+              dark ? "text-white/45" : "text-ink/45"
+            )}
+          >
+            <span className={cn("h-1 w-1 bg-lime", dark ? "ring-1 ring-white/20" : "ring-1 ring-ink/20")} />
             {item}
           </span>
         ))}

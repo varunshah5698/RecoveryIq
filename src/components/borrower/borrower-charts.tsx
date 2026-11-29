@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 import { cn, formatINR } from "@/lib/utils";
-import type { PaymentPoint } from "@/lib/borrower-analytics";
+import type {
+  PaymentPoint,
+  RequestLoadRow,
+  RequestSanctionRow,
+  RequestStatusSlice,
+  RequestTimelinePoint,
+} from "@/lib/borrower-analytics";
 
 export function PaymentBars({
   points,
@@ -218,6 +224,264 @@ export function RingGauge({
             {sublabel}
           </span>
         ) : null}
+      </div>
+    </div>
+  );
+}
+
+export function StatusDonut({
+  slices,
+  total,
+  centerLabel = "requests",
+  size = 168,
+  stroke = 16,
+}: {
+  slices: (RequestStatusSlice & { label: string })[];
+  total: number;
+  centerLabel?: string;
+  size?: number;
+  stroke?: number;
+}) {
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const visible = slices.filter((slice) => slice.count > 0);
+  const safeTotal = Math.max(1, total);
+  const multi = visible.length > 1;
+  let consumed = 0;
+
+  return (
+    <div className="relative" style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden>
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="rgba(25,26,35,0.07)"
+          strokeWidth={stroke}
+        />
+        {visible.map((slice) => {
+          const full = (slice.count / safeTotal) * circumference;
+          const length = Math.max(2, full - (multi ? 4 : 0));
+          const offset = consumed;
+          consumed += full;
+          return (
+            <circle
+              key={slice.key}
+              cx={size / 2}
+              cy={size / 2}
+              r={radius}
+              fill="none"
+              stroke={slice.color}
+              strokeWidth={stroke}
+              strokeDasharray={`${length} ${circumference - length}`}
+              strokeDashoffset={-offset}
+              strokeLinecap={multi ? "butt" : "round"}
+            />
+          );
+        })}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <p className="num text-[26px] font-semibold leading-none tracking-[-0.03em]">{total}</p>
+        <p className="mt-1 font-mono text-[7.5px] uppercase tracking-[0.12em] text-muted">{centerLabel}</p>
+      </div>
+    </div>
+  );
+}
+
+export function SanctionBars({ rows }: { rows: RequestSanctionRow[] }) {
+  if (!rows.length) {
+    return <p className="py-6 text-center text-[10.5px] text-muted">No request data yet.</p>;
+  }
+
+  return (
+    <div className="space-y-3.5">
+      {rows.map((row) => (
+        <div key={row.key}>
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="min-w-0 truncate text-[11px] font-medium">{row.label}</p>
+            <p className="num shrink-0 text-[10.5px] font-semibold">
+              {row.rate}%
+              <span className="ml-1 font-normal text-muted">sanctioned</span>
+            </p>
+          </div>
+          <div className="mt-1.5 space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="w-11 shrink-0 font-mono text-[7.5px] uppercase tracking-[0.1em] text-muted">Asked</span>
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/[0.07]">
+                <div className="h-full w-full rounded-full bg-ink/25" />
+              </div>
+              <span className="num w-[68px] shrink-0 text-right text-[9.5px] text-muted">
+                {formatINR(row.requested, { compact: true })}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="w-11 shrink-0 font-mono text-[7.5px] uppercase tracking-[0.1em] text-muted">Sanct.</span>
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/[0.07]">
+                <div
+                  className="h-full rounded-full bg-lime-deep"
+                  style={{ width: `${Math.max(1.5, row.rate)}%` }}
+                />
+              </div>
+              <span className="num w-[68px] shrink-0 text-right text-[9.5px] font-semibold">
+                {formatINR(row.sanctioned, { compact: true })}
+              </span>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function LoadBars({ rows }: { rows: RequestLoadRow[] }) {
+  if (!rows.length) {
+    return (
+      <p className="py-6 text-center text-[10.5px] leading-relaxed text-muted">
+        Add monthly income to a request to see how much of it the EMI takes.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {rows.map((row) => {
+        const band =
+          row.ratio <= 30
+            ? { bar: "bg-sage", label: "Comfortable" }
+            : row.ratio <= 40
+              ? { bar: "bg-sky", label: "Healthy" }
+              : row.ratio <= 50
+                ? { bar: "bg-amber", label: "Stretch" }
+                : { bar: "bg-coral", label: "Heavy" };
+        return (
+          <div key={row.key}>
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="min-w-0 truncate text-[11px] font-medium">{row.label}</p>
+              <p className="num shrink-0 text-[10.5px] font-semibold">
+                {row.ratio}%
+                <span className="ml-1 font-normal text-muted">of income</span>
+              </p>
+            </div>
+            <div className="relative mt-2 h-2 overflow-hidden rounded-full bg-ink/[0.07]">
+              <div
+                className={cn("h-full rounded-full", band.bar)}
+                style={{ width: `${Math.min(100, Math.max(2, row.ratio))}%` }}
+              />
+              <span
+                className="absolute top-1/2 h-3 w-px -translate-y-1/2 bg-ink/35"
+                style={{ left: "40%" }}
+                aria-hidden
+              />
+            </div>
+            <div className="mt-1.5 flex items-center justify-between text-[9px] text-muted">
+              <span className="num">
+                EMI {formatINR(row.emi, { compact: true })} of {formatINR(row.income, { compact: true })}
+              </span>
+              <span className="font-semibold text-ink/60">{band.label}</span>
+            </div>
+          </div>
+        );
+      })}
+      <p className="flex items-center gap-1.5 border-t border-line-soft pt-2 text-[9px] text-muted">
+        <span className="h-3 w-px bg-ink/35" aria-hidden /> Marker at 40% — the usual comfort line for EMIs.
+      </p>
+    </div>
+  );
+}
+
+export function RequestTimeline({
+  points,
+  height = 168,
+}: {
+  points: RequestTimelinePoint[];
+  height?: number;
+}) {
+  const max = Math.max(...points.map((point) => Math.max(point.requested, point.sanctioned)), 1);
+  const hasLine = points.some((point) => point.sanctioned > 0);
+  const line = points
+    .map((point, index) => {
+      const x = ((index + 0.5) / points.length) * 100;
+      const y = 100 - (point.sanctioned / max) * 100;
+      return `${index === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`;
+    })
+    .join(" ");
+
+  return (
+    <div>
+      <div className="relative" style={{ height }}>
+        <div className="absolute inset-0 flex flex-col justify-between" aria-hidden>
+          {[0, 1, 2, 3].map((line) => (
+            <span key={line} className="border-t border-dashed border-ink/[0.07]" />
+          ))}
+        </div>
+
+        <div className="relative grid h-full grid-cols-6">
+          {points.map((point) => (
+            <div key={point.key} className="flex h-full items-end justify-center px-[6px]">
+              <div
+                className="relative w-full overflow-hidden rounded-t-[4px] bg-ink/85"
+                style={{ height: `${Math.max(2, (point.requested / max) * 100)}%` }}
+                title={`${point.label}: requested ${formatINR(point.requested)}`}
+              >
+                <div
+                  className="absolute inset-x-0 bottom-0 bg-lime-deep"
+                  style={{ height: `${point.requested ? (point.sanctioned / point.requested) * 100 : 0}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {hasLine ? (
+          <>
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-0 h-full w-full"
+              aria-hidden
+            >
+              <path
+                d={line}
+                fill="none"
+                stroke="#9BE84A"
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+            {points.map((point, index) => (
+              <span
+                key={`dot-${point.key}`}
+                className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-white bg-lime-deep"
+                style={{
+                  left: `${((index + 0.5) / points.length) * 100}%`,
+                  bottom: `${(point.sanctioned / max) * 100}%`,
+                }}
+                aria-hidden
+              />
+            ))}
+          </>
+        ) : null}
+      </div>
+
+      <div className="mt-2 grid grid-cols-6">
+        {points.map((point) => (
+          <span key={point.key} className="px-[6px] text-center font-mono text-[8px] leading-none text-muted">
+            {point.label}
+          </span>
+        ))}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span className="inline-flex items-center gap-1.5 text-[9.5px] text-muted">
+          <span className="h-2 w-2 rounded-[2px] bg-ink/85" /> Requested
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-[9.5px] text-muted">
+          <span className="h-2 w-2 rounded-[2px] bg-lime-deep" /> Sanctioned
+        </span>
+        <span className="ml-auto font-mono text-[8.5px] uppercase tracking-[0.06em] text-muted">Last 6 months</span>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { CheckCircle2, Clock3, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const STATUS_META: Record<string, { label: string; className: string; dot: string }> = {
+export const STATUS_META: Record<string, { label: string; className: string; dot: string }> = {
   SUBMITTED: {
     label: "New request",
     className: "border-amber/40 bg-[#FCF5E2] text-[#8A6A12]",

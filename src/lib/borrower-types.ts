@@ -46,6 +46,7 @@ export interface BorrowerProfile {
   city: string;
   state: string;
   pincode: string;
+  address: string | null;
   phoneMasked: string;
   language: string;
   createdAt: string;

@@ -24,13 +24,16 @@ export function MarketingNav() {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 8);
-      // Any dark band under the header (the engine and the handoff rail) keeps the nav inverted.
-      const probe = 64;
+      // Any dark band behind the header (the engine and the handoff rail) keeps
+      // the nav inverted. Measure the header itself so the 1px border can't
+      // make this miss by a pixel.
+      const header = document.querySelector("header");
+      const probe = header ? header.getBoundingClientRect().height : 64;
       const overDarkBand = Array.from(
         document.querySelectorAll<HTMLElement>("[data-nav-dark]")
       ).some((region) => {
         const rect = region.getBoundingClientRect();
-        return rect.top <= probe && rect.bottom > probe;
+        return rect.top <= probe && rect.bottom > 0;
       });
       setOverDark(overDarkBand);
     };
@@ -55,7 +58,7 @@ export function MarketingNav() {
       className={cn(
         "sticky top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300",
         overDark
-          ? "border-b border-white/10 bg-[#0b0c11]/70 backdrop-blur-xl"
+          ? "border-b border-white/10 bg-[#0b0c11]/92 backdrop-blur-xl"
           : scrolled
             ? "border-b border-ink/10 bg-stock/80 backdrop-blur-xl"
             : "border-b border-transparent bg-transparent"

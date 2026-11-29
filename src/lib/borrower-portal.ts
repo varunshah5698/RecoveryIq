@@ -58,6 +58,7 @@ export const getBorrowerPortalData = cache(
       city: record.city,
       state: record.state,
       pincode: record.pincode,
+      address: record.address ?? null,
       phoneMasked: record.phoneMasked,
       language: record.language,
       createdAt: record.createdAt.toISOString(),

@@ -109,7 +109,7 @@ export function RecoveryEngine() {
         className="relative"
         style={{ height: `${ENGINE_STAGES * 88}vh` }}
       >
-        <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <div className="sticky top-0 h-[calc(100svh-4rem)] overflow-hidden">
           {/* The world */}
           <div className="absolute inset-0">
             <RecoveryWorld progressRef={progressRef} dense={isDesktop} />

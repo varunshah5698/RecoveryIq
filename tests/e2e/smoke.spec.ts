@@ -15,12 +15,53 @@ test("public landing page presents the product", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Open the demo/i }).first()).toBeVisible();
   await expect(page.getByText("The recovery trail").first()).toBeVisible();
 
-  // The page stays scannable: no wall of sections and cards. The scroll-driven
-  // engine adds height without adding copy, so the word count is the real guard.
-  const words = await page.evaluate(() => document.body.innerText.split(/\s+/).filter(Boolean).length);
+  // The page stays scannable: no wall of marketing copy. The interactive
+  // catalogues (#lab, #fx) are excluded — they are tools, not prose.
+  const words = await page.evaluate(() => {
+    const clone = document.body.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll("#lab, #fx, script, style").forEach((el) => el.remove());
+    return clone.innerText.split(/\s+/).filter(Boolean).length;
+  });
   expect(words).toBeLessThan(1000);
   const screens = await page.evaluate(() => document.body.scrollHeight / window.innerHeight);
-  expect(screens).toBeLessThan(13);
+  expect(screens).toBeLessThan(30);
+});
+
+test("the pixel effect lab loads and filters", async ({ page }) => {
+  await page.goto("/");
+  const lab = page.locator("#fx");
+  await lab.scrollIntoViewIfNeeded();
+  const tiles = lab.locator('button[aria-label^="Preview"]');
+  await expect(tiles.first()).toBeVisible();
+  expect(await tiles.count()).toBeGreaterThan(20);
+
+  await lab.locator('input[placeholder^="Search"]').fill("nova");
+  await expect(tiles).toHaveCount(1);
+
+  await lab.locator('input[placeholder^="Search"]').fill("");
+  await lab.locator('button[aria-label="frost palette"]').click();
+  await expect(lab.locator('button[aria-label="frost palette"]')).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the risk score reacts to its inputs", async ({ page }) => {
+  await page.goto("/");
+  const lab = page.locator("#lab");
+  await lab.scrollIntoViewIfNeeded();
+  const before = await lab.innerText();
+  await page.locator("#sl-missed").fill("6");
+  await page.locator("#sl-dpd").fill("175");
+  await expect(lab).not.toHaveText(before);
+});
+
+test("the command palette opens and closes", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Meta+k");
+  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByPlaceholder(/Jump to a page/).fill("risk");
+  await expect(dialog.locator("li")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
 });
 
 test("invalid credentials are rejected", async ({ page }) => {

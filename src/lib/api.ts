@@ -7,22 +7,19 @@ import { SESSION_COOKIE, verifySession } from "./session";
 import type { SessionUser } from "./auth";
 import type { Role } from "./constants";
 import { can, type Permission } from "./constants";
+import { convexClient, authBridgeKey, api } from "./convex";
 
-export async function getApiUser(): Promise<SessionUser> {
-  const store = await cookies();
-  const token = store.get(SESSION_COOKIE)?.value;
-  if (!token) throw new ApiError(401, "Authentication required.", "UNAUTHENTICATED");
-  const payload = await verifySession(token);
-  if (!payload) throw new ApiError(401, "Your session has expired. Please sign in again.", "SESSION_EXPIRED");
+const userInclude = { branch: true, agent: true, borrowerProfile: true } as const;
 
-  // Convex issues the session, but the domain data still lives in Prisma.
-  // Resolve by the stable email because Convex and SQLite ids are different.
-  const user = await db.user.findUnique({
-    where: { email: payload.email.toLowerCase() },
-    include: { branch: true, agent: true, borrowerProfile: true },
-  });
-  if (!user || !user.active) throw new ApiError(401, "Account is inactive.", "INACTIVE");
+function findUser(id: string) {
+  return db.user.findUnique({ where: { id }, include: userInclude });
+}
 
+function findUserByEmail(email: string) {
+  return db.user.findUnique({ where: { email }, include: userInclude });
+}
+
+function toSessionUser(user: NonNullable<Awaited<ReturnType<typeof findUser>>>): SessionUser {
   return {
     id: user.id,
     name: user.name,
@@ -35,6 +32,44 @@ export async function getApiUser(): Promise<SessionUser> {
     agentName: user.agent?.name ?? null,
     borrowerId: user.borrowerProfile?.id ?? user.borrowerId,
   };
+}
+
+export async function getApiUser(): Promise<SessionUser> {
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value;
+  if (!token) throw new ApiError(401, "Authentication required.", "UNAUTHENTICATED");
+  const payload = await verifySession(token);
+  if (!payload) throw new ApiError(401, "Your session has expired. Please sign in again.", "SESSION_EXPIRED");
+
+  const user = await findUser(payload.sub);
+  if (user) {
+    if (!user.active) throw new ApiError(401, "Account is inactive.", "INACTIVE");
+    return toSessionUser(user);
+  }
+
+  // The id carried by the token can drift from the live row (the SQLite data is
+  // reseeded), even though the server pages resolve the same session through
+  // Convex. Resolve the account by the signed-in email so a stale id no longer
+  // locks the user out of the API with a misleading "inactive" error.
+  const email = payload.email.trim().toLowerCase();
+  if (!email) {
+    throw new ApiError(401, "Your account could not be found. Please sign in again.", "SESSION_STALE");
+  }
+
+  let bridge: { id: string; active: boolean } | null = null;
+  try {
+    bridge = await convexClient().query(api.auth.loginLookup, { key: authBridgeKey(), email });
+  } catch {
+    bridge = null;
+  }
+  if (bridge && !bridge.active) throw new ApiError(401, "Account is inactive.", "INACTIVE");
+
+  const fresh = bridge ? await findUser(bridge.id) : await findUserByEmail(email);
+  if (!fresh) {
+    throw new ApiError(401, "Your account could not be found. Please sign in again.", "SESSION_STALE");
+  }
+  if (!fresh.active) throw new ApiError(401, "Account is inactive.", "INACTIVE");
+  return toSessionUser(fresh);
 }
 
 export async function requireApiPermission(permission: Permission) {

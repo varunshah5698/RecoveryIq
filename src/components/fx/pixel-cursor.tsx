@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePrefs } from "@/components/fx/prefs";
 
 export interface Burst {
   id: number;
@@ -16,8 +17,10 @@ export interface Burst {
  */
 export function PixelCursor() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { cursor } = usePrefs();
 
   useEffect(() => {
+    if (!cursor) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
@@ -122,8 +125,9 @@ export function PixelCursor() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("resize", resize);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
     };
-  }, []);
+  }, [cursor]);
 
   return (
     <canvas
