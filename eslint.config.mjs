@@ -5,7 +5,7 @@ const compat = new FlatCompat({ baseDirectory: import.meta.dirname });
 const config = [
   ...compat.extends("next/core-web-vitals"),
   {
-    ignores: [".next/**", "node_modules/**", "prisma/**", "scripts/**", "tests/e2e/**", "next-env.d.ts"],
+    ignores: [".next/**", "node_modules/**", "prisma/**", "scripts/**", "tests/e2e/**", "convex/_generated/**", "next-env.d.ts"],
   },
   {
     rules: {
