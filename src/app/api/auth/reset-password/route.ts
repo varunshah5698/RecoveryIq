@@ -3,7 +3,6 @@ import { convexClient, authBridgeKey, api } from "@/lib/convex";
 import { hashPassword } from "@/lib/auth";
 import { ApiError } from "@/lib/errors";
 import { assertSameOrigin, fail, ok, parseBody, rateLimit, requestMeta } from "@/lib/api";
-import { recordAudit } from "@/lib/audit";
 import { sha256 } from "@/lib/masking";
 
 const schema = z.object({
@@ -32,16 +31,6 @@ export async function POST(request: Request) {
     if (!resetUser) {
       throw new ApiError(400, "This reset link is invalid or has expired.", "INVALID_TOKEN");
     }
-
-    await recordAudit({
-      actor: { id: resetUser.userId, role: resetUser.role },
-      action: "PASSWORD_RESET_REQUESTED",
-      entityType: "User",
-      entityId: resetUser.userId,
-      source: "WEB_APP",
-      ip: meta.ip,
-      next: { event: "PASSWORD_RESET_COMPLETED" },
-    });
 
     return ok({ reset: true });
   } catch (error) {

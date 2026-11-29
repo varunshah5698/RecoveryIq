@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { convexClient, authBridgeKey, api } from "@/lib/convex";
 import { assertSameOrigin, fail, ok, parseBody, rateLimit, requestMeta } from "@/lib/api";
-import { recordAudit } from "@/lib/audit";
 import { randomToken, sha256 } from "@/lib/masking";
 
 const schema = z.object({ email: z.string().email("Enter a valid email address.") });
@@ -24,15 +23,6 @@ export async function POST(request: Request) {
     if (!resetUser) {
       return ok({ sent: true, message: "If an account exists, a reset link has been generated." });
     }
-
-    await recordAudit({
-      actor: { id: resetUser.userId, role: resetUser.role },
-      action: "PASSWORD_RESET_REQUESTED",
-      entityType: "User",
-      entityId: resetUser.userId,
-      source: "WEB_APP",
-      ip: meta.ip,
-    });
 
     const resetPath = `/reset-password?token=${token}`;
     return ok({

@@ -5,7 +5,6 @@ import { verifyPassword, createSessionToken } from "@/lib/auth";
 import { SESSION_COOKIE, REMEMBER_DAYS, SESSION_HOURS } from "@/lib/session";
 import { ApiError } from "@/lib/errors";
 import { assertSameOrigin, fail, parseBody, rateLimit, requestMeta } from "@/lib/api";
-import { recordAudit } from "@/lib/audit";
 
 const schema = z.object({
   email: z.string().email("Enter a valid email address."),
@@ -34,15 +33,15 @@ export async function POST(request: Request) {
 
     const valid = await verifyPassword(body.password, user.passwordHash);
     if (!valid) {
-      await recordAudit({
-        actor: { id: user.id, role: user.role },
-        action: "LOGIN_FAILED",
-        entityType: "User",
-        entityId: user.id,
-        source: "WEB_APP",
-        ip: meta.ip,
-        correlationId: meta.correlationId,
-      }).catch(() => null);
+      await convexClient()
+        .mutation(api.auth.recordFailedLogin, {
+          key: authBridgeKey(),
+          userId: user.id,
+          role: user.role,
+          ip: meta.ip,
+          correlationId: meta.correlationId,
+        })
+        .catch(() => null);
       throw new ApiError(401, "Email or password is incorrect.", "INVALID_CREDENTIALS");
     }
 
@@ -59,13 +58,10 @@ export async function POST(request: Request) {
       body.remember
     );
 
-    await convexClient().mutation(api.auth.touchLogin, { key: authBridgeKey(), userId: user.id });
-    await recordAudit({
-      actor: { id: user.id, role: user.role },
-      action: "LOGIN_SUCCESS",
-      entityType: "User",
-      entityId: user.id,
-      source: "WEB_APP",
+    await convexClient().mutation(api.auth.recordLogin, {
+      key: authBridgeKey(),
+      userId: user.id,
+      role: user.role,
       ip: meta.ip,
       correlationId: meta.correlationId,
     });

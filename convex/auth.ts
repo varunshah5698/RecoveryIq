@@ -138,6 +138,27 @@ export const recordFailedLogin = mutation({
   },
 });
 
+export const recordLogout = mutation({
+  args: {
+    key: v.string(),
+    userId: v.string(),
+    role: v.optional(v.string()),
+    ip: v.optional(v.string()),
+  },
+  handler: async (ctx, { key, userId, role, ip }) => {
+    assertService(key);
+    const user = await byLegacyId(ctx, userId);
+    if (!user) return;
+    await writeAudit(ctx, {
+      actor: { id: user._id, role: role ?? user.role },
+      action: "LOGOUT",
+      entityType: "User",
+      entityId: userId,
+      ip,
+    });
+  },
+});
+
 export const createResetToken = mutation({
   args: {
     key: v.string(),
@@ -155,6 +176,12 @@ export const createResetToken = mutation({
       tokenHash,
       expiresAt,
       createdAt: Date.now(),
+    });
+    await writeAudit(ctx, {
+      actor: { id: user._id, role: user.role },
+      action: "PASSWORD_RESET_REQUESTED",
+      entityType: "User",
+      entityId: legacy(user),
     });
     return { userId: legacy(user), role: user.role };
   },
