@@ -2,7 +2,7 @@ node_modules
 .next
 .git
 .env
-.env.local
+.env.*
 prisma/*.db
 prisma/*.db-journal
 coverage
@@ -10,3 +10,7 @@ playwright-report
 test-results
 .DS_Store
 npm-debug.log*
+.freebuff
+.perch
+.cloud-attachments
+tsconfig.tsbuildinfo

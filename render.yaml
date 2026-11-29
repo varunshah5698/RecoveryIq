@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: recoveriq
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        value: file:/app/data/recoveriq.db
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: DATA_ENCRYPTION_KEY
+        generateValue: true
+      - key: PAYMENT_WEBHOOK_SECRET
+        generateValue: true
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+    # Free instances have an ephemeral filesystem: the SQLite demo database is
+    # recreated and reseeded on every deploy/cold start. For persistence,
+    # upgrade the instance and uncomment the disk below (keep the generated
+    # secrets unchanged so encrypted fields stay readable).
+    #
+    # disk:
+    #   name: recoveriq-data
+    #   mountPath: /app/data
+    #   sizeGB: 1
