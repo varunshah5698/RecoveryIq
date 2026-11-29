@@ -9,7 +9,7 @@ export interface PixelLayer {
   id: PixelEffectId;
   palette?: PixelPaletteName | string[];
   opacity?: number;
-  blend?: "screen" | "plus-lighter" | "normal" | "soft-light" | "overlay";
+  blend?: "screen" | "plus-lighter" | "normal" | "soft-light" | "overlay" | "multiply" | "darken";
   speed?: number;
   resolution?: number;
   className?: string;
