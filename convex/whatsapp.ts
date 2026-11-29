@@ -148,14 +148,14 @@ export const sendTestTemplate = action({
 
     const token = process.env.WHATSAPP_TOKEN;
     const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
-    const to = process.env.WHATSAPP_TEST_TO;
+    const to = process.env.WHATSAPP_TEST_TO ?? "";
 
     const missing = [
       !token && "WHATSAPP_TOKEN",
       !phoneNumberId && "WHATSAPP_PHONE_NUMBER_ID",
       !to && "WHATSAPP_TEST_TO",
     ].filter(Boolean);
-    if (missing.length) {
+    if (missing.length || !to) {
       throw new ConvexError(`WhatsApp test is not configured. Missing: ${missing.join(", ")}.`);
     }
 

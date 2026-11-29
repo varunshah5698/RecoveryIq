@@ -3,56 +3,12 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { loanSummary } from "@/lib/loan-service";
-import type {
-  BorrowerApplication,
-  BorrowerPortalData,
-  BorrowerProfile,
-  RepaymentInstallment,
-} from "@/lib/borrower-types";
+import { buildSchedule } from "@/lib/loan-schedule";
+import type { BorrowerApplication, BorrowerPortalData, BorrowerProfile } from "@/lib/borrower-types";
+
+export { buildSchedule };
 
 const OPEN_STATUSES = new Set(["SUBMITTED", "UNDER_REVIEW", "APPROVED"]);
-
-function addMonths(date: Date, months: number) {
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months, date.getUTCDate()));
-}
-
-export function buildSchedule(
-  application: BorrowerApplication,
-  now = new Date()
-): RepaymentInstallment[] {
-  const { months, emi, totalPayable, paid } = application.summary;
-  if (!months || !emi) return [];
-
-  const base = new Date(application.decidedAt ?? application.createdAt);
-  let allocated = paid;
-  let nextAssigned = false;
-
-  return Array.from({ length: months }, (_, index) => {
-    const amount = index === months - 1 ? Math.max(0, totalPayable - emi * (months - 1)) : emi;
-    const paidAmount = Math.min(amount, Math.max(0, allocated));
-    allocated -= paidAmount;
-    const dueDate = addMonths(base, index + 1);
-    const isPaid = paidAmount >= amount - 0.5;
-
-    let status: RepaymentInstallment["status"] = "UPCOMING";
-    if (isPaid) {
-      status = "PAID";
-    } else if (dueDate.getTime() < now.getTime()) {
-      status = "OVERDUE";
-    } else if (!nextAssigned) {
-      status = "NEXT";
-      nextAssigned = true;
-    }
-
-    return {
-      number: index + 1,
-      dueDate: dueDate.toISOString(),
-      amount,
-      paidAmount: Math.round(paidAmount * 100) / 100,
-      status,
-    };
-  });
-}
 
 export const getBorrowerPortalData = cache(
   async (nextPath: string): Promise<BorrowerPortalData> => {
