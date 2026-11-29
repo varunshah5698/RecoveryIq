@@ -1,0 +1,751 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Identity, organisation and access
+// ---------------------------------------------------------------------------
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         String // AGENT | L2_MANAGER | L1_MANAGER | EXECUTIVE
+  branchId     String?
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  branch          Branch?              @relation(fields: [branchId], references: [id])
+  agent           Agent?
+  auditEvents     AuditEvent[]
+  notifications   Notification[]
+  resetTokens     PasswordResetToken[]
+  importJobs      ImportJob[]
+  assignmentsMade AgentAssignment[]
+  recordedPtp     PromiseToPay[]
+  notes           BorrowerNote[]
+  disputes        Dispute[]
+  escalations     Escalation[]
+  statusChanges   CaseStatusHistory[]
+
+  @@index([role])
+  @@map("users")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_reset_tokens")
+}
+
+model Branch {
+  id        String   @id @default(cuid())
+  name      String
+  code      String   @unique
+  region    String
+  city      String
+  state     String
+  createdAt DateTime @default(now())
+
+  users    User[]
+  agents   Agent[]
+  accounts LoanAccount[]
+  cases    OverdueCase[]
+
+  @@index([region])
+  @@map("branches")
+}
+
+model Portfolio {
+  id         String   @id @default(cuid())
+  name       String
+  code       String   @unique
+  clientName String
+  createdAt  DateTime @default(now())
+
+  accounts   LoanAccount[]
+  cases      OverdueCase[]
+  importJobs ImportJob[]
+  campaigns  DigitalCampaign[]
+
+  @@map("portfolios")
+}
+
+// ---------------------------------------------------------------------------
+// Borrowers, accounts and the single shared case record
+// ---------------------------------------------------------------------------
+
+model Borrower {
+  id          String   @id @default(cuid())
+  name        String
+  phoneMasked String
+  phoneEnc    String
+  email       String?
+  city        String
+  state       String
+  pincode     String
+  address     String?
+  language    String   @default("hi-IN")
+  createdAt   DateTime @default(now())
+
+  accounts         LoanAccount[]
+  cases            OverdueCase[]
+  sentimentRecords SentimentRecord[]
+  preferences      CommunicationPreference?
+  payments         PaymentTransaction[]
+  promises         PromiseToPay[]
+
+  @@index([city])
+  @@index([state])
+  @@index([pincode])
+  @@map("borrowers")
+}
+
+model LoanAccount {
+  id                  String    @id @default(cuid())
+  accountNumberMasked String
+  accountNumberHash   String    @unique
+  borrowerId          String
+  portfolioId         String
+  branchId            String
+  product             String
+  disbursedAmount     Float
+  emiAmount           Float
+  outstanding         Float
+  overdueAmount       Float
+  dpd                 Int
+  missedEmis          Int
+  repaymentScore      Int
+  contactability      Int
+  recoveryHistory     Int
+  lastPaymentAt       DateTime?
+  openedAt            DateTime
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  borrower  Borrower     @relation(fields: [borrowerId], references: [id])
+  portfolio Portfolio    @relation(fields: [portfolioId], references: [id])
+  branch    Branch       @relation(fields: [branchId], references: [id])
+  case      OverdueCase?
+
+  @@index([borrowerId])
+  @@index([branchId])
+  @@index([dpd])
+  @@map("loan_accounts")
+}
+
+model OverdueCase {
+  id                 String    @id @default(cuid())
+  caseCode           String    @unique
+  loanAccountId      String    @unique
+  borrowerId         String
+  portfolioId        String
+  branchId           String
+  status             String // UNASSIGNED | ASSIGNED | IN_PROGRESS | PTP_ACTIVE | DISPUTED | ESCALATED | PAID | CLOSED
+  channel            String // FIELD | DIGITAL | UNDECIDED
+  channelReason      String?
+  channelOverridden  Boolean   @default(false)
+  priority           String // LOW | MEDIUM | HIGH | CRITICAL
+  riskScore          Float
+  riskCategory       String
+  assignedAgentId    String?
+  assignedAt         DateTime?
+  nextActionAt       DateTime?
+  lastActivityAt     DateTime
+  currentOutstanding Float
+  overdueAmount      Float
+  openedAt           DateTime
+  closedAt           DateTime?
+  version            Int       @default(1)
+  isDemo             Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  loanAccount   LoanAccount @relation(fields: [loanAccountId], references: [id])
+  borrower      Borrower    @relation(fields: [borrowerId], references: [id])
+  portfolio     Portfolio   @relation(fields: [portfolioId], references: [id])
+  branch        Branch      @relation(fields: [branchId], references: [id])
+  assignedAgent Agent?      @relation(fields: [assignedAgentId], references: [id])
+
+  statusHistory  CaseStatusHistory[]
+  riskScores     RiskScore[]
+  assignments    AgentAssignment[]
+  visits         Visit[]
+  calls          CallLog[]
+  notes          BorrowerNote[]
+  sentiment      SentimentRecord[]
+  messages       OutboundMessage[]
+  payments       PaymentTransaction[]
+  promises       PromiseToPay[]
+  disputes       Dispute[]
+  escalations    Escalation[]
+  auditEvents    AuditEvent[]
+  importErrors   ImportError[]
+  scheduledTasks ScheduledTask[]
+
+  @@index([status])
+  @@index([channel])
+  @@index([riskCategory])
+  @@index([assignedAgentId])
+  @@index([branchId])
+  @@index([portfolioId])
+  @@index([nextActionAt])
+  @@map("overdue_cases")
+}
+
+model CaseStatusHistory {
+  id         String   @id @default(cuid())
+  caseId     String
+  fromStatus String?
+  toStatus   String
+  actorId    String?
+  note       String?
+  createdAt  DateTime @default(now())
+
+  case  OverdueCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  actor User?       @relation(fields: [actorId], references: [id])
+
+  @@index([caseId, createdAt])
+  @@map("case_status_history")
+}
+
+// ---------------------------------------------------------------------------
+// Explainable risk intelligence
+// ---------------------------------------------------------------------------
+
+model RiskScore {
+  id          String   @id @default(cuid())
+  caseId      String
+  score       Float
+  category    String
+  explanation String
+  ruleVersion String
+  createdAt   DateTime @default(now())
+
+  case    OverdueCase       @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  factors RiskScoreFactor[]
+
+  @@index([caseId, createdAt])
+  @@index([category])
+  @@map("risk_scores")
+}
+
+model RiskScoreFactor {
+  id           String @id @default(cuid())
+  riskScoreId  String
+  key          String
+  label        String
+  contribution Float
+  weight       Float
+  rawValue     String
+  direction    String // INCREASES | REDUCES
+
+  riskScore RiskScore @relation(fields: [riskScoreId], references: [id], onDelete: Cascade)
+
+  @@index([riskScoreId])
+  @@map("risk_score_factors")
+}
+
+model ScoringRuleVersion {
+  id         String   @id @default(cuid())
+  version    String   @unique
+  label      String
+  weights    String
+  thresholds String
+  active     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@map("scoring_rule_versions")
+}
+
+// ---------------------------------------------------------------------------
+// Field force
+// ---------------------------------------------------------------------------
+
+model Agent {
+  id              String   @id @default(cuid())
+  name            String
+  employeeCode    String   @unique
+  phone           String
+  branchId        String
+  capacity        Int      @default(25)
+  status          String   @default("ACTIVE")
+  rating          Float    @default(4)
+  recoveryTotal   Float    @default(0)
+  visitsCompleted Int      @default(0)
+  lat             Float
+  lng             Float
+  userId          String?  @unique
+  createdAt       DateTime @default(now())
+
+  user        User?             @relation(fields: [userId], references: [id])
+  branch      Branch            @relation(fields: [branchId], references: [id])
+  territories AgentTerritory[]
+  cases       OverdueCase[]
+  assignments AgentAssignment[]
+  visits      Visit[]
+  calls       CallLog[]
+  promises    PromiseToPay[]
+
+  @@index([branchId])
+  @@map("agents")
+}
+
+model AgentTerritory {
+  id      String @id @default(cuid())
+  agentId String
+  pincode String
+  city    String
+  state   String
+
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@unique([agentId, pincode])
+  @@index([pincode])
+  @@map("agent_territories")
+}
+
+model AgentAssignment {
+  id           String    @id @default(cuid())
+  caseId       String
+  agentId      String
+  assignedById String
+  assignedAt   DateTime  @default(now())
+  unassignedAt DateTime?
+  reason       String?
+
+  case       OverdueCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  agent      Agent       @relation(fields: [agentId], references: [id])
+  assignedBy User        @relation(fields: [assignedById], references: [id])
+
+  @@index([caseId])
+  @@index([agentId])
+  @@map("agent_assignments")
+}
+
+model Visit {
+  id              String    @id @default(cuid())
+  caseId          String
+  agentId         String
+  checkInAt       DateTime
+  checkOutAt      DateTime?
+  lat             Float
+  lng             Float
+  accuracy        Float?
+  result          String
+  notes           String?
+  idempotencyKey  String    @unique
+  clientCreatedAt DateTime?
+  syncedAt        DateTime?
+  createdAt       DateTime  @default(now())
+
+  case  OverdueCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  agent Agent       @relation(fields: [agentId], references: [id])
+
+  @@index([caseId])
+  @@index([agentId, checkInAt])
+  @@map("visits")
+}
+
+model CallLog {
+  id          String   @id @default(cuid())
+  caseId      String
+  agentId     String
+  outcome     String
+  durationSec Int
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  case  OverdueCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  agent Agent       @relation(fields: [agentId], references: [id])
+
+  @@index([caseId])
+  @@map("call_logs")
+}
+
+// ---------------------------------------------------------------------------
+// Borrower voice, notes and sentiment
+// ---------------------------------------------------------------------------
+
+model BorrowerNote {
+  id         String   @id @default(cuid())
+  caseId     String
+  authorId   String
+  source     String // VISIT | CALL | DIGITAL | BORROWER_FEEDBACK
+  text       String
+  language   String   @default("hi-IN")
+  sentiment  String?
+  confidence Float?
+  audioRef   String?
+  clientRef  String?  @unique
+  createdAt  DateTime @default(now())
+
+  case            OverdueCase      @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  author          User             @relation(fields: [authorId], references: [id])
+  sentimentRecord SentimentRecord?
+
+  @@index([caseId, createdAt])
+  @@map("borrower_notes")
+}
+
+model SentimentRecord {
+  id         String   @id @default(cuid())
+  caseId     String?
+  noteId     String?  @unique
+  borrowerId String
+  city       String
+  state      String
+  label      String // POSITIVE | NEUTRAL | NEGATIVE | UNKNOWN
+  confidence Float
+  reasons    String
+  source     String
+  observedAt DateTime
+  createdAt  DateTime @default(now())
+
+  case     OverdueCase?  @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  note     BorrowerNote? @relation(fields: [noteId], references: [id], onDelete: SetNull)
+  borrower Borrower      @relation(fields: [borrowerId], references: [id])
+
+  @@index([city])
+  @@index([state])
+  @@index([label])
+  @@index([observedAt])
+  @@map("sentiment_records")
+}
+
+// ---------------------------------------------------------------------------
+// Digital recovery
+// ---------------------------------------------------------------------------
+
+model DigitalCampaign {
+  id              String    @id @default(cuid())
+  name            String
+  channel         String // SMS | WHATSAPP | EMAIL
+  status          String // DRAFT | SCHEDULED | RUNNING | COMPLETED | PAUSED
+  portfolioId     String?
+  audienceFilter  String
+  templateId      String?
+  scheduledAt     DateTime?
+  createdById     String
+  sentCount       Int       @default(0)
+  deliveredCount  Int       @default(0)
+  failedCount     Int       @default(0)
+  clickedCount    Int       @default(0)
+  paidCount       Int       @default(0)
+  recoveredAmount Float     @default(0)
+  cost            Float     @default(0)
+  createdAt       DateTime  @default(now())
+
+  portfolio Portfolio?        @relation(fields: [portfolioId], references: [id])
+  template  MessageTemplate?  @relation(fields: [templateId], references: [id])
+  messages  OutboundMessage[]
+
+  @@map("digital_campaigns")
+}
+
+model MessageTemplate {
+  id        String   @id @default(cuid())
+  name      String
+  channel   String
+  language  String
+  body      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  campaigns DigitalCampaign[]
+  messages  OutboundMessage[]
+
+  @@map("message_templates")
+}
+
+model OutboundMessage {
+  id          String    @id @default(cuid())
+  campaignId  String?
+  caseId      String
+  channel     String
+  templateId  String?
+  status      String // QUEUED | SENT | DELIVERED | FAILED | CLICKED
+  providerRef String?
+  sentAt      DateTime?
+  deliveredAt DateTime?
+  clickedAt   DateTime?
+  error       String?
+  cost        Float     @default(0)
+  createdAt   DateTime  @default(now())
+
+  campaign DigitalCampaign? @relation(fields: [campaignId], references: [id])
+  case     OverdueCase      @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  template MessageTemplate? @relation(fields: [templateId], references: [id])
+
+  @@index([caseId])
+  @@index([campaignId])
+  @@map("outbound_messages")
+}
+
+model CommunicationPreference {
+  id               String  @id @default(cuid())
+  borrowerId       String  @unique
+  consent          Boolean @default(true)
+  optOut           Boolean @default(false)
+  quietStart       Int     @default(20)
+  quietEnd         Int     @default(9)
+  maxPerWeek       Int     @default(3)
+  preferredChannel String  @default("SMS")
+
+  borrower Borrower @relation(fields: [borrowerId], references: [id], onDelete: Cascade)
+
+  @@map("communication_preferences")
+}
+
+// ---------------------------------------------------------------------------
+// Payments, receipts and reconciliation
+// ---------------------------------------------------------------------------
+
+model PaymentTransaction {
+  id             String    @id @default(cuid())
+  txnRef         String    @unique
+  caseId         String
+  borrowerId     String
+  amount         Float
+  channel        String // LINK | SMS | WHATSAPP | EMAIL | FIELD
+  status         String // INITIATED | PENDING | GATEWAY_CONFIRMED | VERIFIED | FAILED | REFUNDED
+  gateway        String    @default("SANDBOX")
+  gatewayRef     String?   @unique
+  idempotencyKey String    @unique
+  linkUrl        String?
+  linkToken      String?   @unique
+  failureReason  String?
+  createdAt      DateTime  @default(now())
+  confirmedAt    DateTime?
+  verifiedAt     DateTime?
+
+  case           OverdueCase           @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  borrower       Borrower              @relation(fields: [borrowerId], references: [id])
+  receipt        PaymentReceipt?
+  reconciliation ReconciliationRecord?
+
+  @@index([caseId])
+  @@index([status])
+  @@map("payment_transactions")
+}
+
+model PaymentWebhookEvent {
+  id             String    @id @default(cuid())
+  eventId        String    @unique
+  provider       String
+  signatureValid Boolean
+  payload        String
+  receivedAt     DateTime  @default(now())
+  processedAt    DateTime?
+  result         String?
+
+  @@map("payment_webhook_events")
+}
+
+model PaymentReceipt {
+  id            String   @id @default(cuid())
+  transactionId String   @unique
+  receiptNo     String   @unique
+  issuedAt      DateTime @default(now())
+  amount        Float
+
+  transaction PaymentTransaction @relation(fields: [transactionId], references: [id])
+
+  @@map("payment_receipts")
+}
+
+model ReconciliationRecord {
+  id            String    @id @default(cuid())
+  transactionId String    @unique
+  status        String // MATCHED | EXCEPTION | RESOLVED
+  notes         String?
+  resolvedById  String?
+  resolvedAt    DateTime?
+  createdAt     DateTime  @default(now())
+
+  transaction PaymentTransaction @relation(fields: [transactionId], references: [id])
+
+  @@map("reconciliation_records")
+}
+
+// ---------------------------------------------------------------------------
+// Commitments, disputes, escalations
+// ---------------------------------------------------------------------------
+
+model PromiseToPay {
+  id                String    @id @default(cuid())
+  caseId            String
+  borrowerId        String
+  amount            Float
+  promisedDate      DateTime
+  recordedAt        DateTime  @default(now())
+  recordedById      String
+  agentId           String?
+  status            String // ACTIVE | FULFILLED | BROKEN | RESCHEDULED | CANCELLED
+  originalStatement String
+  fulfilledAt       DateTime?
+  brokenAt          DateTime?
+  rescheduledTo     DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  case       OverdueCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  borrower   Borrower    @relation(fields: [borrowerId], references: [id])
+  recordedBy User        @relation(fields: [recordedById], references: [id])
+  agent      Agent?      @relation(fields: [agentId], references: [id])
+
+  @@index([caseId])
+  @@index([status, promisedDate])
+  @@map("promises_to_pay")
+}
+
+model Dispute {
+  id          String    @id @default(cuid())
+  caseId      String
+  category    String
+  description String
+  status      String    @default("OPEN") // OPEN | UNDER_REVIEW | RESOLVED | REJECTED
+  raisedAt    DateTime  @default(now())
+  raisedById  String
+  resolvedAt  DateTime?
+  resolution  String?
+
+  case     OverdueCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  raisedBy User        @relation(fields: [raisedById], references: [id])
+
+  @@index([caseId])
+  @@map("disputes")
+}
+
+model Escalation {
+  id          String    @id @default(cuid())
+  caseId      String
+  type        String
+  reason      String
+  status      String    @default("OPEN")
+  createdById String
+  createdAt   DateTime  @default(now())
+  resolvedAt  DateTime?
+
+  case      OverdueCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  createdBy User        @relation(fields: [createdById], references: [id])
+
+  @@index([caseId])
+  @@map("escalations")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  kind      String
+  read      Boolean  @default(false)
+  href      String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+  @@map("notifications")
+}
+
+// ---------------------------------------------------------------------------
+// Governance: audit, imports, tasks
+// ---------------------------------------------------------------------------
+
+model AuditEvent {
+  id            String   @id @default(cuid())
+  eventId       String   @unique
+  actorId       String?
+  actorRole     String
+  action        String
+  entityType    String
+  entityId      String
+  caseId        String?
+  prevValue     String?
+  newValue      String?
+  source        String
+  correlationId String
+  ip            String?
+  createdAt     DateTime @default(now())
+
+  actor User?        @relation(fields: [actorId], references: [id])
+  case  OverdueCase? @relation(fields: [caseId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([caseId])
+  @@index([action])
+  @@index([actorId])
+  @@map("audit_events")
+}
+
+model ImportJob {
+  id            String    @id @default(cuid())
+  fileName      String
+  portfolioId   String
+  uploadedById  String
+  status        String // VALIDATED | COMPLETED | FAILED
+  totalRows     Int
+  validRows     Int
+  duplicateRows Int
+  errorRows     Int
+  mapping       String
+  rowsPayload   String?
+  createdAt     DateTime  @default(now())
+  completedAt   DateTime?
+
+  portfolio  Portfolio     @relation(fields: [portfolioId], references: [id])
+  uploadedBy User          @relation(fields: [uploadedById], references: [id])
+  errors     ImportError[]
+
+  @@map("import_jobs")
+}
+
+model ImportError {
+  id          String  @id @default(cuid())
+  importJobId String
+  rowNumber   Int
+  field       String?
+  message     String
+  rawRow      String
+  caseId      String?
+
+  importJob ImportJob    @relation(fields: [importJobId], references: [id], onDelete: Cascade)
+  case      OverdueCase? @relation(fields: [caseId], references: [id])
+
+  @@index([importJobId])
+  @@map("import_errors")
+}
+
+model ScheduledTask {
+  id          String    @id @default(cuid())
+  kind        String
+  caseId      String?
+  dueAt       DateTime
+  status      String    @default("PENDING")
+  payload     String
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+  error       String?
+
+  case OverdueCase? @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([status, dueAt])
+  @@map("scheduled_tasks")
+}

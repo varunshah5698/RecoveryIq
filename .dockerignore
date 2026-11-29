@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.env
+.env.local
+prisma/*.db
+prisma/*.db-journal
+coverage
+playwright-report
+test-results
+.DS_Store
+npm-debug.log*

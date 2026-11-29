@@ -1,0 +1,29 @@
+services:
+  recoveriq:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: "file:/app/data/recoveriq.db"
+      AUTH_SECRET: "${AUTH_SECRET:-change-me-in-production-recoveriq-auth-secret}"
+      DATA_ENCRYPTION_KEY: "${DATA_ENCRYPTION_KEY:-change-me-in-production-recoveriq-data-key}"
+      PAYMENT_WEBHOOK_SECRET: "${PAYMENT_WEBHOOK_SECRET:-riq_sandbox_whsec_local}"
+      NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+    volumes:
+      - recoveriq-data:/app/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+volumes:
+  recoveriq-data:
