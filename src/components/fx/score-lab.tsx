@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { RotateCcw, Sparkles } from "lucide-react";
 import { PixelCanvas } from "@/components/fx/pixel-canvas";
-import { CountUp } from "@/components/fx/interactions";
+import { PixelScanlines } from "@/components/fx/pixel-scanlines";
+import { PixelBar, PixelDigits } from "@/components/fx/pixel-digits";
 import { cn } from "@/lib/utils";
 
 interface Factor {
@@ -62,7 +63,16 @@ export function ScoreLab() {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.62fr)]">
       {/* Inputs */}
-      <div className="rounded-[10px] border border-ink/12 bg-white p-4">
+      <div className="relative overflow-hidden border border-ink/15 bg-white p-4">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.05]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(25,26,35,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(25,26,35,0.6) 1px, transparent 1px)",
+            backgroundSize: "12px 12px",
+          }}
+        />
         <div className="flex items-center justify-between gap-3 border-b border-ink/10 pb-3">
           <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink/45">
             Adjust the account, watch the score
@@ -94,7 +104,10 @@ export function ScoreLab() {
                     {factor.unit === "%" ? "%" : ` ${factor.unit}`}
                   </span>
                 </div>
-                <div className="mt-1 flex items-center gap-2">
+                <div className="relative mt-1 flex h-4 items-center gap-2">
+                  <div className="pointer-events-none absolute inset-x-0">
+                    <PixelBar value={k * 100} blocks={22} tone="ink" />
+                  </div>
                   <input
                     id={`sl-${factor.key}`}
                     type="range"
@@ -103,10 +116,7 @@ export function ScoreLab() {
                     step={factor.step}
                     value={v}
                     onChange={(e) => setValues((prev) => ({ ...prev, [factor.key]: Number(e.target.value) }))}
-                    className="riq-range h-1 w-full cursor-pointer appearance-none rounded-full"
-                    style={{
-                      background: `linear-gradient(to right, var(--color-ink) ${k * 100}%, rgba(25,26,35,0.12) ${k * 100}%)`,
-                    }}
+                    className="riq-range riq-range-pixel relative z-10 h-4 w-full cursor-pointer appearance-none bg-transparent"
                   />
                 </div>
                 <p className="mt-0.5 text-[9.5px] text-ink/30">{factor.hint}</p>
@@ -120,10 +130,20 @@ export function ScoreLab() {
       <div className="flex flex-col gap-3">
         <div
           className={cn(
-            "relative overflow-hidden rounded-[10px] border p-4 transition-colors duration-500",
+            "relative overflow-hidden border p-4 transition-colors duration-500",
             above ? "border-ink bg-ink text-white" : "border-ink/15 bg-stock text-ink"
           )}
         >
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 opacity-[0.07]"
+            style={{
+              backgroundImage:
+                "linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px)",
+              backgroundSize: "12px 12px",
+            }}
+          />
+          <PixelScanlines opacity={0.05} period={4} />
           <div className="relative z-10">
             <p
               className={cn(
@@ -133,18 +153,14 @@ export function ScoreLab() {
             >
               Risk score
             </p>
-            <div className="mt-1 flex items-end gap-2">
-              <span
-                className={cn(
-                  "font-mono text-[3.4rem] font-medium leading-none tracking-[-0.04em]",
-                  above ? "text-lime" : "text-ink"
-                )}
-              >
-                <CountUp to={score} duration={420} />
-              </span>
-              <span className={cn("mb-1.5 font-mono text-[10px] uppercase tracking-[0.08em]", above ? "text-white/40" : "text-ink/40")}>
+            <div className="mt-2 flex items-end gap-2">
+              <PixelDigits value={score} size={9} tone={above ? "lime" : "ink"} />
+              <span className={cn("mb-1 font-mono text-[10px] uppercase tracking-[0.08em]", above ? "text-white/40" : "text-ink/40")}>
                 / 100
               </span>
+            </div>
+            <div className="mt-3 max-w-[190px]">
+              <PixelBar value={score} blocks={20} tone={above ? "lime" : "ink"} />
             </div>
             <div className="mt-2 flex items-center gap-2">
               <span
@@ -174,20 +190,16 @@ export function ScoreLab() {
           </div>
         </div>
 
-        <div className="rounded-[10px] border border-ink/12 bg-white p-3">
-          <p className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-ink/45">Contribution</p>
-          <ul className="mt-2 space-y-1.5">
+        <div className="relative overflow-hidden border border-ink/15 bg-white p-3">
+          <PixelScanlines opacity={0.03} period={4} />
+          <p className="relative font-mono text-[9.5px] uppercase tracking-[0.12em] text-ink/45">Contribution</p>
+          <ul className="relative mt-2 space-y-1.5">
             {points.map((p) => {
               const pct = (p.earned / p.weight) * 100;
               return (
                 <li key={p.key} className="flex items-center gap-2">
                   <span className="w-[92px] shrink-0 truncate text-[10.5px] text-ink/60">{p.label}</span>
-                  <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/8">
-                    <span
-                      className="block h-full rounded-full bg-lime transition-[width] duration-300"
-                      style={{ width: `${Math.max(2, pct)}%` }}
-                    />
-                  </span>
+                  <PixelBar value={pct} blocks={10} tone="ink" className="flex-1" />
                   <span className="w-8 shrink-0 text-right font-mono text-[9.5px] tabular-nums text-ink/40">
                     {p.earned.toFixed(1)}
                   </span>
@@ -199,7 +211,7 @@ export function ScoreLab() {
 
         <div
           className={cn(
-            "flex items-start gap-2 rounded-[10px] border p-3 text-[11px] leading-relaxed",
+            "flex items-start gap-2 border p-3 text-[11px] leading-relaxed",
             above ? "border-lime/40 bg-lime/10 text-ink/70" : "border-ink/12 bg-white text-muted"
           )}
         >

@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { ArrowUpRight, Fingerprint, Gauge, ShieldCheck, Zap } from "lucide-react";
 import { ScoreLab } from "@/components/fx/score-lab";
-import { CountUp, Magnetic, PixelTicker, Tilt } from "@/components/fx/interactions";
+import { Magnetic, PixelTicker, Tilt } from "@/components/fx/interactions";
 import { PixelCanvas } from "@/components/fx/pixel-canvas";
+import { PixelDigits } from "@/components/fx/pixel-digits";
+import { PixelScanlines } from "@/components/fx/pixel-scanlines";
 
 const STATS = [
   { label: "Cases on the shared record", value: 145, suffix: "", icon: Fingerprint },
@@ -44,6 +46,7 @@ export function InteractionLab() {
           <p className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink/45">
             <span className="h-1.5 w-1.5 bg-ink" />
             Interaction lab
+            <span className="ml-1 h-3 w-1.5 animate-pulse-soft bg-lime-deep" aria-hidden />
           </p>
           <h2 className="mt-4 text-[clamp(1.9rem,3.4vw,2.9rem)] font-medium leading-[1.02] tracking-[-0.04em] text-ink">
             Move something. The score moves with it.
@@ -61,13 +64,14 @@ export function InteractionLab() {
         <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {STATS.map((stat) => (
             <Tilt key={stat.label} max={6}>
-              <div className="relative h-full overflow-hidden rounded-[10px] border border-ink/12 bg-white p-4">
-                <stat.icon className="h-4 w-4 text-ink/35" />
-                <p className="mt-3 font-mono text-[2rem] font-medium leading-none tracking-[-0.03em] text-ink">
-                  <CountUp to={stat.value} />
-                  {stat.suffix}
-                </p>
-                <p className="mt-1.5 text-[10.5px] leading-snug text-muted">{stat.label}</p>
+              <div className="relative h-full overflow-hidden border border-white/10 bg-[#0b0c11] p-4 text-white">
+                <PixelScanlines opacity={0.05} period={4} />
+                <stat.icon className="relative h-4 w-4 text-lime/70" />
+                <div className="relative mt-3">
+                  <PixelDigits value={stat.value} size={5} tone="lime" />
+                  {stat.suffix ? <span className="ml-1 font-mono text-[10px] text-white/35">{stat.suffix}</span> : null}
+                </div>
+                <p className="relative mt-1.5 text-[10.5px] leading-snug text-white/45">{stat.label}</p>
               </div>
             </Tilt>
           ))}

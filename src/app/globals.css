@@ -115,6 +115,26 @@
     cursor: pointer;
   }
 
+  /* Square, blocky thumb for the pixel console sliders. */
+  .riq-range-pixel::-webkit-slider-thumb {
+    width: 9px;
+    height: 15px;
+    border-radius: 0;
+    background: var(--color-ink);
+    border: 2px solid var(--color-stock);
+    box-shadow: 0 0 0 1px rgba(25, 26, 35, 0.45);
+  }
+  .riq-range-pixel::-moz-range-thumb {
+    width: 9px;
+    height: 15px;
+    border-radius: 0;
+    background: var(--color-ink);
+    border: 2px solid var(--color-stock);
+    box-shadow: 0 0 0 1px rgba(25, 26, 35, 0.45);
+  }
+  .riq-range-pixel::-webkit-slider-runnable-track { background: transparent; }
+  .riq-range-pixel::-moz-range-track { background: transparent; }
+
   * {
     border-color: var(--color-line-soft);
   }

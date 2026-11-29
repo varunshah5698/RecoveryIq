@@ -12,8 +12,11 @@ import {
   useVelocity,
 } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { Magnetic } from "@/components/fx/interactions";
 import { MaskLines, Reveal } from "./reveal";
 import { ScorePanel } from "./score-panel";
+import { PixelCanvas } from "@/components/fx/pixel-canvas";
+import { PixelScanlines } from "@/components/fx/pixel-scanlines";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -122,8 +125,9 @@ function SectionHead({
       )}
     >
       <div className={inverse ? "text-white" : undefined}>
-        <p className={cn("font-mono text-[11px] leading-none", inverse ? "text-white/50" : "text-muted")}>
+        <p className={cn("flex items-center gap-1.5 font-mono text-[11px] leading-none", inverse ? "text-white/50" : "text-muted")}>
           <span className={inverse ? "text-white/25" : "text-ink/30"}>{index}</span> / {label}
+          <span className="inline-block h-1.5 w-1.5 animate-pulse-soft bg-lime" aria-hidden />
         </p>
         <MaskLines
           className="mt-5 max-w-[22ch] text-[clamp(1.85rem,3.2vw,2.7rem)] font-medium leading-[1.03] tracking-[-0.035em]"
@@ -266,6 +270,7 @@ const CHAPTERS = [
 export function ChapterRail() {
   const [visible, setVisible] = useState(false);
   const [active, setActive] = useState("platform");
+  const [dark, setDark] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
@@ -280,6 +285,14 @@ export function ChapterRail() {
         if (el && el.getBoundingClientRect().top <= line) current = chapter.id;
       }
       setActive(current);
+
+      const probe = window.innerHeight / 2;
+      setDark(
+        Array.from(document.querySelectorAll<HTMLElement>("[data-nav-dark]")).some((region) => {
+          const rect = region.getBoundingClientRect();
+          return rect.top <= probe && rect.bottom >= probe;
+        })
+      );
     };
 
     onScroll();
@@ -299,27 +312,45 @@ export function ChapterRail() {
         visible ? "opacity-100" : "pointer-events-none opacity-0"
       )}
     >
-      {CHAPTERS.map((chapter) => (
-        <a
-          key={chapter.id}
-          href={`#${chapter.id}`}
-          aria-current={active === chapter.id ? "true" : undefined}
-          className="group relative flex h-4 w-9 items-center justify-end"
-        >
-          <span className="pointer-events-none absolute right-9 whitespace-nowrap font-mono text-[9px] uppercase leading-none tracking-[0.14em] text-ink/0 transition-colors duration-300 group-hover:text-ink/50">
-            {chapter.label}
-          </span>
-          <span
-            className={cn(
-              "h-px transition-all duration-300",
-              active === chapter.id
-                ? "w-6 bg-ink"
-                : "w-3 bg-ink/25 group-hover:w-5 group-hover:bg-ink/50"
-            )}
-            aria-hidden
-          />
-        </a>
-      ))}
+      {CHAPTERS.map((chapter, index) => {
+        const passed = CHAPTERS.findIndex((item) => item.id === active) >= index;
+        return (
+          <a
+            key={chapter.id}
+            href={`#${chapter.id}`}
+            aria-current={active === chapter.id ? "true" : undefined}
+            className="group relative flex h-4 w-9 items-center justify-end"
+          >
+            <span
+              className={cn(
+                "pointer-events-none absolute right-9 whitespace-nowrap font-mono text-[9px] uppercase leading-none tracking-[0.14em] transition-colors duration-300",
+                dark ? "text-white/0 group-hover:text-white/60" : "text-ink/0 group-hover:text-ink/50"
+              )}
+            >
+              {chapter.label}
+            </span>
+            <span className="flex items-center gap-[2px]" aria-hidden>
+              {[0, 1, 2].map((block) => (
+                <span
+                  key={block}
+                  className={cn(
+                    "h-1.5 w-1.5 transition-colors duration-300",
+                    passed
+                      ? block === 2 && active === chapter.id
+                        ? "bg-lime"
+                        : dark
+                          ? "bg-lime/80"
+                          : "bg-ink/70"
+                      : dark
+                        ? "bg-white/15"
+                        : "bg-ink/15"
+                  )}
+                />
+              ))}
+            </span>
+          </a>
+        );
+      })}
     </nav>
   );
 }
@@ -327,6 +358,50 @@ export function ChapterRail() {
 /* ------------------------------------------------------------------ */
 /* 02 — Platform: the module grid, alive on scroll and on the pointer. */
 /* ------------------------------------------------------------------ */
+
+const PORTFOLIO_CELLS = (() => {
+  const cells = [
+    ...Array.from({ length: 97 }, () => "verified" as const),
+    ...Array.from({ length: 32 }, () => "open" as const),
+    ...Array.from({ length: 16 }, () => "watch" as const),
+  ];
+  // Deterministic interleave so the three states read as a portfolio, not three blocks.
+  return cells.map((_, index) => cells[(index * 37) % cells.length]);
+})();
+
+function PortfolioWall() {
+  const reduced = useReducedMotion();
+  return (
+    <div className="w-full max-w-[360px]">
+      <div className="grid grid-cols-[repeat(29,minmax(0,1fr))] gap-[3px]" aria-hidden>
+        {PORTFOLIO_CELLS.map((kind, index) => (
+          <motion.span
+            key={index}
+            className={cn(
+              "aspect-square",
+              kind === "verified" ? "bg-lime" : kind === "watch" ? "bg-amber" : "bg-white/20"
+            )}
+            initial={reduced ? false : { opacity: 0, scale: 0.2 }}
+            whileInView={reduced ? undefined : { opacity: 1, scale: 1 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.28, delay: Math.min(index * 0.003, 0.5), ease: EASE }}
+          />
+        ))}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[8.5px] uppercase tracking-[0.08em] text-white/35">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-1.5 w-1.5 bg-lime" /> 97 verified
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-1.5 w-1.5 bg-white/20" /> 32 open
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-1.5 w-1.5 bg-amber" /> 16 watch
+        </span>
+      </div>
+    </div>
+  );
+}
 
 function ModuleCard({ module, index }: { module: (typeof MODULES)[number]; index: number }) {
   const reduced = useReducedMotion();
@@ -341,7 +416,7 @@ function ModuleCard({ module, index }: { module: (typeof MODULES)[number]; index
   };
 
   return (
-    <li className="bg-stock">
+    <li className="bg-[#0b0c11]">
       <motion.div
         className="h-full"
         style={{ transformPerspective: 1100 }}
@@ -354,35 +429,58 @@ function ModuleCard({ module, index }: { module: (typeof MODULES)[number]; index
           ref={ref}
           href={`/login?next=${encodeURIComponent(module.href)}`}
           onMouseMove={track}
-          className="group relative flex h-full min-h-[178px] flex-col justify-between gap-8 px-5 py-5 transition-colors duration-300 hover:bg-lime-soft/40 sm:px-6 sm:py-6"
+          className="group relative flex h-full min-h-[178px] flex-col justify-between gap-8 px-5 py-5 text-white transition-colors duration-300 hover:bg-white/[0.035] sm:px-6 sm:py-6"
         >
           <span
             className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
             style={{
               background:
-                "radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(185,255,102,0.45), transparent 68%)",
+                "radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(185,255,102,0.16), transparent 68%)",
             }}
             aria-hidden
           />
-          <span className="dot-grid pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-40" aria-hidden />
+          <span
+            className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+            style={{
+              backgroundImage:
+                "linear-gradient(rgba(185,255,102,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(185,255,102,0.14) 1px, transparent 1px)",
+              backgroundSize: "12px 12px",
+            }}
+            aria-hidden
+          />
+          <span className="pointer-events-none absolute left-0 top-0 h-2 w-2 bg-lime opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+          <span className="pointer-events-none absolute right-0 top-0 h-2 w-2 bg-lime opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+          <span className="pointer-events-none absolute bottom-0 left-0 h-2 w-2 bg-lime opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+          <span className="pointer-events-none absolute bottom-0 right-0 h-2 w-2 bg-lime opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
 
           <div className="relative flex items-start justify-between gap-4">
             <motion.span
-              className="flex h-7 w-7 items-center justify-center rounded-[3px] border border-ink/12 bg-stock font-mono text-[10px] tabular-nums text-ink/40 transition-colors duration-300 group-hover:border-ink/25 group-hover:bg-lime group-hover:text-ink"
+              className="flex h-7 w-7 items-center justify-center border border-white/15 bg-white/[0.04] font-mono text-[10px] tabular-nums text-white/40 transition-colors duration-300 group-hover:border-lime group-hover:bg-lime group-hover:text-ink"
               whileHover={reduced ? undefined : { rotate: -6 }}
             >
               {String(index + 1).padStart(2, "0")}
             </motion.span>
-            <ArrowUpRight className="h-4 w-4 text-ink/20 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
+            <ArrowUpRight className="h-4 w-4 text-white/25 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-lime" />
           </div>
 
           <div className="relative">
-            <p className="max-w-[24ch] text-[14.5px] font-medium leading-snug">{module.name}</p>
-            <p className="mt-2 max-w-[36ch] text-[12.5px] leading-[1.55] text-ink/55">{module.body}</p>
-            <p className="mt-3.5 flex items-center gap-1.5 font-mono text-[9px] leading-none text-ink/40">
-              <span className="h-1 w-1 rounded-full bg-ink/30 transition-colors group-hover:bg-ink" aria-hidden />
+            <p className="max-w-[24ch] text-[14.5px] font-medium leading-snug text-white">{module.name}</p>
+            <p className="mt-2 max-w-[36ch] text-[12.5px] leading-[1.55] text-white/55">{module.body}</p>
+            <p className="mt-3.5 flex items-center gap-1.5 font-mono text-[9px] leading-none text-white/35">
+              <span className="h-1 w-1 bg-white/30 transition-colors group-hover:bg-lime" aria-hidden />
               {module.meta}
             </p>
+            <div className="mt-2 flex gap-[2px]" aria-hidden>
+              {Array.from({ length: 10 }).map((_, cell) => (
+                <span
+                  key={cell}
+                  className={cn(
+                    "h-1 w-2",
+                    cell < 5 + (index % 5) ? "bg-lime/65" : "bg-white/10"
+                  )}
+                />
+              ))}
+            </div>
           </div>
 
           <span
@@ -397,17 +495,30 @@ function ModuleCard({ module, index }: { module: (typeof MODULES)[number]; index
 
 export function ModulesSection() {
   const section = useRef<HTMLElement>(null);
+  const grid = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: section, offset: ["start end", "end start"] });
+  const { scrollYProgress: gridProgress } = useScroll({ target: grid, offset: ["start end", "end start"] });
   const wordX = useTransform(scrollYProgress, [0, 1], [60, -80]);
   const wordY = useTransform(scrollYProgress, [0, 1], [40, -40]);
   const ruleScale = useTransform(scrollYProgress, [0.05, 0.45], [0, 1]);
+  const scanTop = useTransform(gridProgress, [0.08, 0.92], ["-12%", "112%"]);
 
   return (
     <section id="platform" ref={section} className="relative scroll-mt-16 bg-stock">
       {/* The chapter plate: ink, so the engine hands off without a seam. */}
       <div data-nav-dark className="relative isolate overflow-hidden bg-[#0b0c11] text-white">
         <div className="grain-dark pointer-events-none absolute inset-0" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.055]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(185,255,102,0.75) 1px, transparent 1px), linear-gradient(90deg, rgba(185,255,102,0.75) 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
+          }}
+        />
+        <PixelScanlines opacity={0.07} period={4} />
         <div className="pointer-events-none absolute -right-32 -top-32 h-[440px] w-[440px] rounded-full bg-lime/[0.06] blur-[130px]" />
 
         <div className="relative mx-auto max-w-[1200px] px-6 pb-8 pt-14 lg:px-10 lg:pb-10 lg:pt-16">
@@ -420,6 +531,18 @@ export function ModulesSection() {
               description="Plus the executive command centre. Every figure on every screen is computed from the same rows, so a visit, a reminder and a receipt never disagree."
               meta="Each module opens in the demo"
             />
+          </Reveal>
+
+          <Reveal delay={0.08}>
+            <div className="mt-8 flex flex-wrap items-end justify-between gap-6 border-t border-white/10 pt-5">
+              <PortfolioWall />
+              <div className="max-w-[280px]">
+                <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">One row per account</p>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-white/55">
+                  145 accounts on one shared record. The wall is the book: verified, open and watch.
+                </p>
+              </div>
+            </div>
           </Reveal>
         </div>
 
@@ -440,33 +563,48 @@ export function ModulesSection() {
       </div>
 
       {/* The grid */}
-      <div className="relative overflow-hidden">
+      <div ref={grid} data-nav-dark className="relative overflow-hidden bg-[#0b0c11] text-white">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.1]">
+          <PixelCanvas
+            id="scifi/scanner"
+            palette="lime"
+            loop
+            className="h-full w-full"
+            style={{ mixBlendMode: "screen", opacity: 0.7 }}
+          />
+        </div>
+        <PixelScanlines opacity={0.06} period={4} />
         <motion.span
           aria-hidden
-          className="pointer-events-none absolute -right-10 top-4 select-none font-mono text-[16rem] leading-none tracking-[-0.06em] text-ink/[0.035] lg:text-[22rem]"
+          className="pointer-events-none absolute inset-x-0 z-10 h-24 bg-gradient-to-b from-transparent via-lime/10 to-transparent"
+          style={{ top: reduced ? undefined : scanTop }}
+        />
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute -right-10 top-4 select-none font-mono text-[16rem] leading-none tracking-[-0.06em] text-white/[0.035] lg:text-[22rem]"
           style={{ x: reduced ? 0 : wordY }}
         >
           09
         </motion.span>
 
         <div className="relative mx-auto max-w-[1200px] px-6 py-12 lg:px-10 lg:py-16">
-          <div className="flex flex-wrap items-end justify-between gap-3 border-t border-ink/12 pt-5">
-            <p className="font-mono text-[10px] uppercase leading-none tracking-[0.14em] text-muted">
+          <div className="flex flex-wrap items-end justify-between gap-3 border-t border-white/10 pt-5">
+            <p className="font-mono text-[10px] uppercase leading-none tracking-[0.14em] text-white/35">
               What sits under each step
             </p>
-            <p className="hidden font-mono text-[10px] leading-none text-muted sm:block">
+            <p className="hidden font-mono text-[10px] leading-none text-white/35 sm:block">
               Hover to inspect · open to enter
             </p>
           </div>
 
           <motion.span
-            className="mt-3 block h-px origin-left bg-ink/25"
+            className="mt-3 block h-px origin-left bg-white/20"
             style={{ scaleX: reduced ? 1 : ruleScale }}
             aria-hidden
           />
 
           <ul
-            className="mt-8 grid gap-px border border-ink/12 bg-ink/12 sm:grid-cols-2 lg:grid-cols-3"
+            className="relative mt-8 grid gap-px border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3"
             style={{ perspective: 1200 }}
           >
             {MODULES.map((module, index) => (
@@ -506,6 +644,11 @@ export function ModulesSection() {
               </motion.div>
             </li>
           </ul>
+        </div>
+        <div aria-hidden className="relative flex h-2 w-full overflow-hidden">
+          {Array.from({ length: 48 }).map((_, index) => (
+            <span key={index} className={cn("h-full flex-1", index % 2 === 0 ? "bg-lime" : "bg-[#0b0c11]")} />
+          ))}
         </div>
       </div>
     </section>
@@ -701,10 +844,20 @@ function PermissionMatrix() {
   const inView = useInView(ref, { once: true, margin: "-60px" });
 
   return (
-    <div ref={ref} className="sheet relative overflow-hidden rounded-[14px]">
-      <div className="flex items-center justify-between gap-4 border-b border-ink/10 px-5 py-3.5">
-        <p className="text-[12px] font-medium">Permission matrix</p>
-        <p className="font-mono text-[9px] text-muted">Least privilege</p>
+    <div ref={ref} className="relative overflow-hidden border border-white/10 bg-[#0b0c11] text-white">
+      <PixelScanlines opacity={0.06} period={4} />
+      <div className="pointer-events-none absolute inset-0 opacity-[0.08]">
+        <PixelCanvas
+          id="scifi/force-field"
+          palette="lime"
+          loop
+          className="h-full w-full"
+          style={{ mixBlendMode: "screen" }}
+        />
+      </div>
+      <div className="relative flex items-center justify-between gap-4 border-b border-white/10 px-5 py-3.5">
+        <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-lime">Permission matrix</p>
+        <p className="font-mono text-[9px] text-white/30">least privilege</p>
       </div>
 
       <div className="relative">
@@ -718,12 +871,12 @@ function PermissionMatrix() {
 
         <table className="w-full text-left">
           <thead>
-            <tr className="border-b border-ink/10 bg-ink/[0.02]">
-              <th className="px-5 py-2.5 text-[9px] font-medium tracking-[0.02em] text-muted">Capability</th>
+            <tr className="border-b border-white/10 bg-white/[0.03]">
+              <th className="px-5 py-2.5 text-[9px] font-medium tracking-[0.02em] text-white/35">Capability</th>
               {ROLE_HEADERS.map((role) => (
                 <th
                   key={role}
-                  className="px-2 py-2.5 text-center text-[9px] font-medium tracking-[0.02em] text-muted"
+                  className="px-2 py-2.5 text-center font-mono text-[9px] font-medium tracking-[0.02em] text-white/35"
                 >
                   {role}
                 </th>
@@ -734,14 +887,14 @@ function PermissionMatrix() {
             {MATRIX.map((row, rowIndex) => (
               <tr
                 key={row.capability}
-                className="group border-b border-ink/10 transition-colors last:border-0 hover:bg-lime-soft/30"
+                className="group border-b border-white/10 transition-colors last:border-0 hover:bg-lime/[0.04]"
               >
-                <td className="px-5 py-3 text-[11.5px] text-ink/70">{row.capability}</td>
+                <td className="px-5 py-3 text-[11.5px] text-white/65">{row.capability}</td>
                 {row.roles.map((allowed, columnIndex) =>
                   allowed ? (
                     <td key={columnIndex} className="px-2 py-3 text-center">
                       <motion.span
-                        className="mx-auto flex h-4 w-4 items-center justify-center rounded-[2px] bg-lime"
+                        className="mx-auto flex h-3.5 w-3.5 items-center justify-center bg-lime shadow-[0_0_10px_rgba(185,255,102,0.35)]"
                         initial={reduced ? false : { opacity: 0, scale: 0.2, rotate: -35 }}
                         whileInView={reduced ? undefined : { opacity: 1, scale: 1, rotate: 0 }}
                         viewport={{ once: true, margin: "-50px" }}
@@ -757,7 +910,7 @@ function PermissionMatrix() {
                     </td>
                   ) : (
                     <td key={columnIndex} className="px-2 py-3 text-center">
-                      <span className="font-mono text-[10px] text-ink/20" aria-label="Not allowed">
+                      <span className="font-mono text-[10px] text-white/20" aria-label="Not allowed">
                         ·
                       </span>
                     </td>
@@ -769,7 +922,7 @@ function PermissionMatrix() {
         </table>
       </div>
 
-      <p className="border-t border-ink/10 px-5 py-3 font-mono text-[9px] leading-relaxed text-muted">
+      <p className="relative border-t border-white/10 px-5 py-3 font-mono text-[9px] leading-relaxed text-white/30">
         Agents see assigned cases · L2 branch · L1 region · Exec portfolio
       </p>
     </div>
@@ -853,6 +1006,10 @@ export function CtaSection() {
   const ring = useTransform(scrollYProgress, [0, 1], [0, 140]);
   const lift = useTransform(scrollYProgress, [0, 0.55], [26, 0]);
   const fade = useTransform(scrollYProgress, [0, 0.4], [0.4, 1]);
+  const arrowX = useTransform(scrollYProgress, [0, 1], [30, -50]);
+  const arrowY = useTransform(scrollYProgress, [0, 1], [20, -20]);
+  const stripX = useTransform(scrollYProgress, [0, 1], [0, -220]);
+  const ARROW = ["0000010", "0000001", "1111111", "0000001", "0000010"];
 
   return (
     <section
@@ -869,6 +1026,48 @@ export function CtaSection() {
         <span className="absolute inset-20 rounded-full border border-ink/10" />
       </motion.span>
       <span className="dot-grid pointer-events-none absolute inset-0 opacity-25" aria-hidden />
+      <span aria-hidden className="absolute left-4 top-4 h-3 w-3 border-l-2 border-t-2 border-ink/30" />
+      <span aria-hidden className="absolute right-4 top-4 h-3 w-3 border-r-2 border-t-2 border-ink/30" />
+      <span aria-hidden className="absolute bottom-4 left-4 h-3 w-3 border-b-2 border-l-2 border-ink/30" />
+      <span aria-hidden className="absolute bottom-4 right-4 h-3 w-3 border-b-2 border-r-2 border-ink/30" />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.16]"
+        style={{
+          backgroundImage:
+            "linear-gradient(45deg, rgba(25,26,35,0.5) 25%, transparent 25%, transparent 75%, rgba(25,26,35,0.5) 75%), linear-gradient(45deg, rgba(25,26,35,0.5) 25%, transparent 25%, transparent 75%, rgba(25,26,35,0.5) 75%)",
+          backgroundSize: "16px 16px",
+          backgroundPosition: "0 0, 8px 8px",
+          maskImage: "linear-gradient(90deg, transparent 40%, black 100%)",
+          WebkitMaskImage: "linear-gradient(90deg, transparent 40%, black 100%)",
+        }}
+      />
+      <PixelScanlines opacity={0.05} period={4} />
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute right-[360px] top-1/2 hidden -translate-y-1/2 opacity-[0.18] lg:block"
+        style={{ x: reduced ? 0 : arrowX, y: reduced ? 0 : arrowY }}
+      >
+        <div className="grid grid-cols-7 gap-1">
+          {ARROW.flatMap((row, rowIndex) =>
+            row.split("").map((bit, columnIndex) => (
+              <span
+                key={`${rowIndex}-${columnIndex}`}
+                className={cn("h-4 w-4", bit === "1" ? "bg-ink" : "bg-transparent")}
+              />
+            ))
+          )}
+        </div>
+      </motion.div>
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 flex h-2 overflow-hidden opacity-40"
+        style={{ x: reduced ? 0 : stripX }}
+      >
+        {Array.from({ length: 120 }).map((_, index) => (
+          <span key={index} className={cn("h-full w-3 shrink-0", index % 3 === 0 ? "bg-ink/30" : "bg-transparent")} />
+        ))}
+      </motion.div>
 
       <div className="relative mx-auto max-w-[1200px] px-6 py-14 lg:px-10 lg:py-16">
         <motion.div
@@ -886,14 +1085,16 @@ export function CtaSection() {
               trail. Four accounts, one per role.
             </p>
           </div>
-          <Link
-            href="/login?next=/dashboard"
-            className="group relative inline-flex h-12 shrink-0 items-center gap-2.5 overflow-hidden rounded-[10px] bg-ink px-6 text-[13.5px] font-medium text-white transition-colors hover:bg-ink-soft"
-          >
-            <span className="relative">Open the demo</span>
-            <ArrowRight className="relative h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-            <span className="absolute inset-y-0 -left-full w-1/2 skew-x-[-18deg] bg-white/10 transition-transform duration-700 group-hover:translate-x-[320%]" aria-hidden />
-          </Link>
+          <Magnetic strength={10}>
+            <Link
+              href="/login?next=/dashboard"
+              className="group relative inline-flex h-12 shrink-0 items-center gap-2.5 overflow-hidden border border-ink bg-ink px-6 text-[13.5px] font-medium text-white shadow-[4px_4px_0_rgba(25,26,35,0.18)] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_rgba(25,26,35,0.28)]"
+            >
+              <span className="relative">Open the demo</span>
+              <ArrowRight className="relative h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+              <span className="absolute inset-y-0 -left-full w-1/2 skew-x-[-18deg] bg-white/10 transition-transform duration-700 group-hover:translate-x-[320%]" aria-hidden />
+            </Link>
+          </Magnetic>
         </motion.div>
       </div>
     </section>
