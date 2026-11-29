@@ -17,7 +17,7 @@ export async function getApiUser(): Promise<SessionUser> {
 
   const user = await db.user.findUnique({
     where: { id: payload.sub },
-    include: { branch: true, agent: true },
+    include: { branch: true, agent: true, borrowerProfile: true },
   });
   if (!user || !user.active) throw new ApiError(401, "Account is inactive.", "INACTIVE");
 
@@ -31,6 +31,7 @@ export async function getApiUser(): Promise<SessionUser> {
     region: user.branch?.region ?? null,
     agentId: user.agent?.id ?? null,
     agentName: user.agent?.name ?? null,
+    borrowerId: user.borrowerProfile?.id ?? user.borrowerId,
   };
 }
 

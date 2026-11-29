@@ -11,6 +11,7 @@ export interface SessionPayload {
   role: string;
   branchId: string | null;
   agentId: string | null;
+  borrowerId: string | null;
 }
 
 function secretKey() {
@@ -44,6 +45,7 @@ export async function verifySession(token: string): Promise<SessionPayload | nul
       role: String(payload.role ?? ""),
       branchId: (payload.branchId as string | null) ?? null,
       agentId: (payload.agentId as string | null) ?? null,
+      borrowerId: (payload.borrowerId as string | null) ?? null,
     };
   } catch {
     return null;

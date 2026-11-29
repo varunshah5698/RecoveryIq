@@ -14,6 +14,7 @@ const baseUser: SessionUser = {
   region: "West",
   agentId: "a1",
   agentName: "Test Agent",
+  borrowerId: null,
 };
 
 describe("data masking", () => {

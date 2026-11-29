@@ -1,65 +1,127 @@
 "use client";
 
 import { useState } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowRight, Check, Eye, EyeOff, Info, Loader2, Lock, ShieldCheck, Sparkles } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  ArrowUpRight,
+  BadgeCheck,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Fingerprint,
+  Info,
+  Landmark,
+  Lock,
+  ShieldCheck,
+  Sparkles,
+  UserRound,
+  Wallet,
+} from "lucide-react";
 import { Logo } from "@/components/ui/logo";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input } from "@/components/ui/input";
-import { useMediaQuery, usePrefersReducedMotion } from "@/hooks/use-media-query";
+import { PortalGate } from "@/components/auth/portal-gate";
 import { cn } from "@/lib/utils";
 
-const MiniNetwork = dynamic(
-  () => import("@/components/three/mini-network").then((m) => m.MiniNetwork),
-  { ssr: false, loading: () => <div className="h-full w-full" /> }
-);
-
 const DEMO_ACCOUNTS = [
-  { role: "Executive", email: "executive@recoveriq.demo", scope: "Portfolio-wide analytics", tone: "bg-ink text-white" },
+  { role: "Executive (Admin)", email: "executive@recoveriq.demo", scope: "Portfolio-wide analytics", tone: "bg-ink text-white" },
   { role: "Level-1 Manager", email: "l1.manager@recoveriq.demo", scope: "West region", tone: "bg-white text-ink" },
   { role: "Level-2 Manager", email: "l2.manager@recoveriq.demo", scope: "Mumbai branch", tone: "bg-white text-ink" },
   { role: "Field Agent", email: "agent@recoveriq.demo", scope: "Assigned cases only", tone: "bg-lime text-ink" },
 ];
 
+const DEMO_BORROWER = { email: "borrower@recoveriq.demo", password: "Demo@1234" };
+
+type Portal = "STAFF" | "BORROWER";
+type BorrowerMode = "SIGN_IN" | "APPLY";
+
 export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: boolean }) {
   const router = useRouter();
-  const isDesktop = useMediaQuery("(min-width: 1024px)");
-  const reduced = usePrefersReducedMotion();
+
+  const [portal, setPortal] = useState<Portal>("STAFF");
+  const [borrowerMode, setBorrowerMode] = useState<BorrowerMode>("SIGN_IN");
+
   const [email, setEmail] = useState("executive@recoveriq.demo");
   const [password, setPassword] = useState("Demo@1234");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
+  const [pincode, setPincode] = useState("");
+  const [consent, setConsent] = useState(false);
+
   const [show, setShow] = useState(false);
   const [remember, setRemember] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  function switchPortal(next: Portal) {
+    setPortal(next);
+    setError(null);
+    setFieldErrors({});
+    setBorrowerMode("SIGN_IN");
+    if (next === "STAFF") {
+      setEmail("executive@recoveriq.demo");
+      setPassword("Demo@1234");
+    } else {
+      setEmail(DEMO_BORROWER.email);
+      setPassword(DEMO_BORROWER.password);
+    }
+  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
-    const errors: typeof fieldErrors = {};
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Enter a valid email address.";
+
+    const errors: Record<string, string> = {};
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(email)) errors.email = "Enter a valid email address.";
     if (!password) errors.password = "Enter your password.";
+
+    const registering = portal === "BORROWER" && borrowerMode === "APPLY";
+    if (registering) {
+      if (name.trim().length < 2) errors.name = "Enter your full name.";
+      if (!/^[6-9]\d{9}$/.test(phone.replace(/\D/g, "").slice(-10))) {
+        errors.phone = "Enter a valid 10-digit mobile number.";
+      }
+      if (city.trim().length < 2) errors.city = "Enter your city.";
+      if (state.trim().length < 2) errors.state = "Enter your state.";
+      if (!/^\d{6}$/.test(pincode.trim())) errors.pincode = "Enter a valid 6-digit pincode.";
+      if (password.length < 8) errors.password = "Use at least 8 characters.";
+      if (!consent) errors.consent = "Please accept the demo data notice.";
+    }
+
     setFieldErrors(errors);
     if (Object.keys(errors).length) return;
 
     setLoading(true);
     try {
-      const response = await fetch("/api/auth/login", {
+      const endpoint = registering ? "/api/borrower/register" : "/api/auth/login";
+      const payloadBody = registering
+        ? { name, email, password, phone, city, state, pincode }
+        : { email, password, remember };
+
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, remember }),
+        body: JSON.stringify(payloadBody),
       });
       const payload = await response.json();
       if (!response.ok) {
-        setError(payload.error ?? "Unable to sign in.");
+        setError(payload.error ?? "Unable to continue.");
         return;
       }
+
       const target =
-        nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")
-          ? nextPath
-          : payload.data.redirect;
+        portal === "BORROWER"
+          ? "/borrower"
+          : nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")
+            ? nextPath
+            : payload.data.redirect;
       router.replace(target);
       router.refresh();
     } catch {
@@ -69,117 +131,310 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
     }
   }
 
+  const registering = portal === "BORROWER" && borrowerMode === "APPLY";
+
   return (
-    <div className="min-h-[100dvh] bg-white lg:grid lg:grid-cols-[1.02fr_0.98fr]">
+    <div className="min-h-[100dvh] bg-white lg:grid lg:grid-cols-[0.95fr_1.05fr]">
+      {/* ------------------------------------------------------- brand panel */}
       <aside className="relative hidden overflow-hidden bg-lime p-10 lg:flex lg:flex-col lg:justify-between">
         <div className="absolute inset-0 dot-grid-lime opacity-30" aria-hidden />
+        <div
+          className="absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full border border-ink/15"
+          aria-hidden
+        />
+        <div
+          className="absolute -bottom-32 -left-20 h-[280px] w-[280px] rounded-full bg-ink/[0.04]"
+          aria-hidden
+        />
+
         <div className="relative z-10 flex items-center justify-between">
-          <Logo />
+          <Logo href="/" />
           <span className="rounded-full border border-ink/25 bg-white/40 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em]">
             Demo workspace
           </span>
         </div>
 
         <div className="relative z-10">
-          <div className="relative mx-auto h-[300px] w-[300px]">
-            <div className="absolute inset-0 rounded-full border border-ink/20" />
-            <div className="absolute inset-8 rounded-full border border-ink/10" />
-            <div className="absolute inset-0">
-              {isDesktop && !reduced ? <MiniNetwork /> : <div className="h-full w-full rounded-full bg-ink/5" />}
-            </div>
-            <div className="absolute -right-2 top-6 rounded-2xl border border-ink bg-white px-3 py-2 shadow-sm">
-              <p className="text-[9px] uppercase tracking-wider text-muted">Case record</p>
-              <p className="text-[13px] font-semibold">One shared</p>
-            </div>
-            <div className="absolute -left-3 bottom-10 rounded-2xl border border-ink bg-ink px-3 py-2 text-white">
-              <p className="text-[9px] uppercase tracking-wider text-white/50">Payments</p>
-              <p className="text-[13px] font-semibold text-lime">Verified</p>
-            </div>
-          </div>
+          <PortalGate active={portal} />
 
-          <h1 className="mt-6 max-w-[16ch] text-[clamp(2.4rem,3.6vw,3.4rem)] font-medium leading-[0.98]">
-            One case. One trail.
+          <h1 className="mt-7 max-w-[18ch] text-[clamp(2.3rem,3.4vw,3.2rem)] font-medium leading-[0.98]">
+            Sign in as staff
             <br />
-            <span className="mt-1 inline-block rounded-[12px] bg-ink px-2.5 pb-1 text-lime">Full visibility.</span>
+            <span className="mt-1 inline-block rounded-[12px] bg-ink px-2.5 pb-1 text-lime">
+              or as a borrower.
+            </span>
           </h1>
           <p className="mt-4 max-w-md text-[13px] leading-relaxed text-ink/65">
-            Sign in to the recovery intelligence workspace. Every action is role-scoped, server-enforced and
-            written to an append-only audit trail.
+            Operators open the recovery command centre. Borrowers open a private portal to request funds and repay
+            through Razorpay.
           </p>
 
           <div className="mt-6 grid gap-2 sm:grid-cols-2">
-            {[
-              "Explainable risk scoring",
-              "Field + digital channels",
-              "Verified payment lifecycle",
-              "Borrower sentiment intelligence",
-            ].map((item) => (
-              <span key={item} className="inline-flex items-center gap-1.5 text-[11.5px] font-medium">
-                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-ink text-lime">
-                  <Check className="h-2.5 w-2.5" />
+            <div className="rounded-2xl border border-ink bg-ink p-3.5 text-white">
+              <div className="flex items-center justify-between">
+                <Landmark className="h-4 w-4 text-lime" />
+                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[8.5px] uppercase tracking-wider text-white/60">
+                  Admin
                 </span>
-                {item}
-              </span>
-            ))}
+              </div>
+              <p className="mt-2 text-[12.5px] font-semibold">Recovery command centre</p>
+              <p className="mt-0.5 text-[10px] leading-relaxed text-white/45">
+                Risk, field work, payments and approvals.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-ink bg-white/80 p-3.5">
+              <div className="flex items-center justify-between">
+                <Wallet className="h-4 w-4" />
+                <span className="rounded-full bg-lime px-2 py-0.5 text-[8.5px] uppercase tracking-wider">
+                  Borrower
+                </span>
+              </div>
+              <p className="mt-2 text-[12.5px] font-semibold">Private borrower portal</p>
+              <p className="mt-0.5 text-[10px] leading-relaxed text-ink/55">
+                Request money, track approval and repay.
+              </p>
+            </div>
           </div>
         </div>
 
         <div className="relative z-10 flex items-center gap-2 text-[10px] text-ink/50">
           <ShieldCheck className="h-3.5 w-3.5" />
-          Synthetic demonstration data · no real borrower records
+          Synthetic demonstration data. Razorpay test mode. No real money moves.
         </div>
       </aside>
 
-      <main id="main" className="flex min-h-[100dvh] flex-col px-5 py-6 sm:px-10 lg:px-14">
+      {/* ------------------------------------------------------------- forms */}
+      <main id="main" className="flex min-h-[100dvh] flex-col px-5 py-6 sm:px-10 lg:px-12">
         <div className="flex items-center justify-between lg:hidden">
-          <Logo />
+          <Logo href="/" />
           <span className="rounded-full bg-mist px-2.5 py-1 text-[10px] font-medium text-muted">Demo</span>
         </div>
 
-        <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center py-10">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
-              <Sparkles className="h-3 w-3" /> Welcome back
-            </span>
-            <h2 className="mt-4 text-[clamp(2rem,4vw,2.6rem)] font-medium leading-[1.02]">Sign in to RecoverIQ</h2>
-            <p className="mt-2 text-[13px] text-muted">
-              Use a demo role below, or enter your workspace credentials.
-            </p>
+        <div className="mx-auto flex w-full max-w-[470px] flex-1 flex-col justify-center py-8">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
+                <Sparkles className="h-3 w-3" /> Choose your portal
+              </span>
+              <h2 className="mt-3.5 text-[clamp(1.9rem,3.6vw,2.4rem)] font-medium leading-[1.02] tracking-[-0.02em]">
+                {portal === "STAFF" ? "Sign in to RecoverIQ" : registering ? "Apply as a borrower" : "Welcome to your portal"}
+              </h2>
+              <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
+                {portal === "STAFF"
+                  ? "Admin, managers and field agents use one shared case record."
+                  : registering
+                    ? "Create a borrower account to request funds and repay online."
+                    : "Sign in to see your limit, application status and repayments."}
+              </p>
+            </div>
+          </div>
+
+          {/* portal switch */}
+          <div className="mt-5 grid grid-cols-2 gap-2" role="group" aria-label="Choose portal">
+            <button
+              type="button"
+              onClick={() => switchPortal("STAFF")}
+              aria-pressed={portal === "STAFF"}
+              className={cn(
+                "group relative overflow-hidden rounded-2xl border p-3 text-left transition-all",
+                portal === "STAFF"
+                  ? "border-ink bg-ink text-white shadow-[0_4px_0_#191a23]"
+                  : "border-ink/15 bg-white hover:border-ink/40"
+              )}
+            >
+              <div className="flex items-center justify-between">
+                <span
+                  className={cn(
+                    "flex h-8 w-8 items-center justify-center rounded-xl",
+                    portal === "STAFF" ? "bg-lime text-ink" : "bg-mist text-ink"
+                  )}
+                >
+                  <ShieldCheck className="h-4 w-4" />
+                </span>
+                {portal === "STAFF" ? (
+                  <CheckCircle2 className="h-4 w-4 text-lime" />
+                ) : (
+                  <ArrowUpRight className="h-3.5 w-3.5 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                )}
+              </div>
+              <p className="mt-2 text-[12.5px] font-semibold">Admin / Team</p>
+              <p className={cn("text-[10px] leading-snug", portal === "STAFF" ? "text-white/45" : "text-muted")}>
+                Fixed demo logins
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => switchPortal("BORROWER")}
+              aria-pressed={portal === "BORROWER"}
+              className={cn(
+                "group relative overflow-hidden rounded-2xl border p-3 text-left transition-all",
+                portal === "BORROWER"
+                  ? "border-ink bg-lime shadow-[0_4px_0_#191a23]"
+                  : "border-ink/15 bg-white hover:border-ink/40"
+              )}
+            >
+              <div className="flex items-center justify-between">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ink text-lime">
+                  <UserRound className="h-4 w-4" />
+                </span>
+                {portal === "BORROWER" ? (
+                  <CheckCircle2 className="h-4 w-4 text-ink" />
+                ) : (
+                  <ArrowUpRight className="h-3.5 w-3.5 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                )}
+              </div>
+              <p className="mt-2 text-[12.5px] font-semibold">Borrower</p>
+              <p className={cn("text-[10px] leading-snug", portal === "BORROWER" ? "text-ink/55" : "text-muted")}>
+                Request funds & repay
+              </p>
+            </button>
           </div>
 
           {expired ? (
-            <div className="mt-5 flex items-start gap-2 rounded-2xl border border-amber/40 bg-[#FCF5E2] px-3.5 py-3 text-[12px] text-[#7A5C0E]">
+            <div className="mt-4 flex items-start gap-2 rounded-2xl border border-amber/40 bg-[#FCF5E2] px-3.5 py-2.5 text-[11.5px] text-[#7A5C0E]">
               <Info className="mt-0.5 h-4 w-4 shrink-0" />
               Your session has ended or you need to sign in to view that page.
             </div>
           ) : null}
 
           {error ? (
-            <div className="mt-5 flex items-start gap-2 rounded-2xl border border-coral/40 bg-[#FBEAE4] px-3.5 py-3 text-[12px] text-coral" role="alert">
+            <div
+              className="mt-4 flex items-start gap-2 rounded-2xl border border-coral/40 bg-[#FBEAE4] px-3.5 py-2.5 text-[11.5px] text-coral"
+              role="alert"
+            >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               {error}
             </div>
           ) : null}
 
-          <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
-            <Field label="Work email" htmlFor="email" error={fieldErrors.email} required>
+          {portal === "BORROWER" ? (
+            <div className="mt-4 inline-flex w-fit items-center gap-0.5 rounded-full border border-ink/10 bg-mist/70 p-0.5">
+              {(
+                [
+                  { key: "SIGN_IN" as const, label: "Sign in" },
+                  { key: "APPLY" as const, label: "Apply as borrower" },
+                ]
+              ).map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => {
+                    setBorrowerMode(tab.key);
+                    setError(null);
+                    setFieldErrors({});
+                    if (tab.key === "SIGN_IN") {
+                      setEmail(DEMO_BORROWER.email);
+                      setPassword(DEMO_BORROWER.password);
+                    } else {
+                      setEmail("");
+                      setPassword("");
+                    }
+                  }}
+                  aria-pressed={borrowerMode === tab.key}
+                  className={cn(
+                    "rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors",
+                    borrowerMode === tab.key ? "bg-ink text-white" : "text-muted hover:text-ink"
+                  )}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          <form onSubmit={submit} className="mt-4 space-y-3.5" noValidate>
+            {registering ? (
+              <>
+                <Field label="Full name" htmlFor="name" error={fieldErrors.name} required>
+                  <Input
+                    id="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    autoComplete="name"
+                    placeholder="As printed on your PAN"
+                    aria-invalid={Boolean(fieldErrors.name)}
+                  />
+                </Field>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Mobile" htmlFor="phone" error={fieldErrors.phone} required>
+                    <Input
+                      id="phone"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      inputMode="numeric"
+                      autoComplete="tel"
+                      placeholder="98765 43210"
+                      aria-invalid={Boolean(fieldErrors.phone)}
+                    />
+                  </Field>
+                  <Field label="Pincode" htmlFor="pincode" error={fieldErrors.pincode} required>
+                    <Input
+                      id="pincode"
+                      value={pincode}
+                      onChange={(e) => setPincode(e.target.value)}
+                      inputMode="numeric"
+                      autoComplete="postal-code"
+                      placeholder="400001"
+                      maxLength={6}
+                      aria-invalid={Boolean(fieldErrors.pincode)}
+                    />
+                  </Field>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="City" htmlFor="city" error={fieldErrors.city} required>
+                    <Input
+                      id="city"
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      autoComplete="address-level2"
+                      placeholder="Mumbai"
+                      aria-invalid={Boolean(fieldErrors.city)}
+                    />
+                  </Field>
+                  <Field label="State" htmlFor="state" error={fieldErrors.state} required>
+                    <Input
+                      id="state"
+                      value={state}
+                      onChange={(e) => setState(e.target.value)}
+                      autoComplete="address-level1"
+                      placeholder="Maharashtra"
+                      aria-invalid={Boolean(fieldErrors.state)}
+                    />
+                  </Field>
+                </div>
+              </>
+            ) : null}
+
+            <Field
+              label={portal === "BORROWER" ? "Email" : "Work email"}
+              htmlFor="email"
+              error={fieldErrors.email}
+              required
+            >
               <Input
                 id="email"
                 type="email"
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@institution.com"
+                placeholder={portal === "BORROWER" ? "you@email.com" : "you@institution.com"}
                 aria-invalid={Boolean(fieldErrors.email)}
               />
             </Field>
 
-            <Field label="Password" htmlFor="password" error={fieldErrors.password} required>
+            <Field
+              label="Password"
+              htmlFor="password"
+              error={fieldErrors.password}
+              hint={registering ? "At least 8 characters." : undefined}
+              required
+            >
               <div className="relative">
                 <Input
                   id="password"
                   type={show ? "text" : "password"}
-                  autoComplete="current-password"
+                  autoComplete={registering ? "new-password" : "current-password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="pr-11"
@@ -196,63 +451,133 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
               </div>
             </Field>
 
-            <div className="flex items-center justify-between gap-3">
-              <Checkbox label="Remember me" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-              <Link href="/forgot-password" className="text-[12px] font-medium text-ink underline decoration-lime decoration-2 underline-offset-4">
-                Forgot password?
-              </Link>
-            </div>
+            {registering ? (
+              <div>
+                <Checkbox
+                  label="I understand this is a demo workspace with synthetic data."
+                  checked={consent}
+                  onChange={(e) => setConsent(e.target.checked)}
+                />
+                {fieldErrors.consent ? (
+                  <p className="mt-1 text-[11px] font-medium text-coral" role="alert">
+                    {fieldErrors.consent}
+                  </p>
+                ) : null}
+              </div>
+            ) : (
+              <div className="flex items-center justify-between gap-3">
+                <Checkbox label="Remember me" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+                <Link
+                  href="/forgot-password"
+                  className="text-[12px] font-medium text-ink underline decoration-lime decoration-2 underline-offset-4"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+            )}
 
             <Button type="submit" size="lg" className="w-full" loading={loading}>
-              {loading ? "Signing in…" : "Sign in"}
+              {loading
+                ? registering
+                  ? "Creating account…"
+                  : "Signing in…"
+                : registering
+                  ? "Create borrower account"
+                  : "Sign in"}
               {!loading ? <ArrowRight className="h-4 w-4" /> : null}
             </Button>
           </form>
 
-          <div className="mt-7">
-            <div className="mb-3 flex items-center gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">Demo accounts</span>
-              <span className="h-px flex-1 bg-line-soft" />
-              <span className="text-[10px] text-muted">Password: Demo@1234</span>
+          {portal === "STAFF" ? (
+            <div className="mt-6">
+              <div className="mb-2.5 flex items-center gap-2">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">Demo accounts</span>
+                <span className="h-px flex-1 bg-line-soft" />
+                <span className="text-[10px] text-muted">Password: Demo@1234</span>
+              </div>
+              <div className="grid gap-1.5 sm:grid-cols-2">
+                {DEMO_ACCOUNTS.map((account) => (
+                  <button
+                    key={account.email}
+                    type="button"
+                    onClick={() => {
+                      setEmail(account.email);
+                      setPassword("Demo@1234");
+                      setError(null);
+                    }}
+                    className={cn(
+                      "flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-colors",
+                      email === account.email ? "border-ink bg-mist/60" : "border-ink/12 bg-white hover:border-ink/40"
+                    )}
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-[11.5px] font-semibold">{account.role}</p>
+                      <p className="truncate text-[9.5px] text-muted">{account.scope}</p>
+                    </div>
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full px-2 py-0.5 text-[9px] font-semibold",
+                        email === account.email ? "bg-ink text-lime" : "bg-mist text-muted"
+                      )}
+                    >
+                      {email === account.email ? "Selected" : "Use"}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="grid gap-2">
-              {DEMO_ACCOUNTS.map((account) => (
+          ) : (
+            <div className="mt-5 rounded-2xl border border-ink/12 bg-mist/50 p-3.5">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-[11.5px] font-semibold">
+                    {registering ? "What happens next" : "Demo borrower account"}
+                  </p>
+                  <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted">
+                    {registering
+                      ? "You go straight to the borrower portal with no credit line yet. Request funds, then repay through Razorpay once the team approves the request."
+                      : "Sign in as the demo borrower to see an approved ₹40,000 loan with one EMI paid and the next one due."}
+                  </p>
+                </div>
+                <BadgeCheck className="h-4 w-4 shrink-0 text-sage" />
+              </div>
+              {!registering ? (
                 <button
-                  key={account.email}
                   type="button"
                   onClick={() => {
-                    setEmail(account.email);
-                    setPassword("Demo@1234");
+                    setEmail(DEMO_BORROWER.email);
+                    setPassword(DEMO_BORROWER.password);
                     setError(null);
                   }}
-                  className={cn(
-                    "flex items-center justify-between gap-3 rounded-2xl border border-ink/15 px-3.5 py-2.5 text-left transition-colors hover:border-ink",
-                    email === account.email ? "border-ink bg-mist/60" : "bg-white"
-                  )}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-ink hover:bg-lime"
                 >
-                  <div>
-                    <p className="text-[12px] font-semibold">{account.role}</p>
-                    <p className="text-[10.5px] text-muted">{account.scope}</p>
-                  </div>
-                  <span className={cn("rounded-full px-2 py-0.5 text-[9.5px] font-semibold", account.tone)}>
-                    {email === account.email ? "Selected" : "Use"}
-                  </span>
+                  Fill borrower@recoveriq.demo <ArrowRight className="h-3 w-3" />
                 </button>
-              ))}
+              ) : (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {["Account created at sign-up", "No documents needed", "Razorpay test mode"].map((item) => (
+                    <span key={item} className="rounded-full bg-white px-2 py-0.5 text-[9px] font-medium text-muted">
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
-          </div>
+          )}
 
-          <p className="mt-6 flex items-start gap-1.5 text-[10.5px] leading-relaxed text-muted">
+          <p className="mt-5 flex items-start gap-1.5 text-[10px] leading-relaxed text-muted">
             <Lock className="mt-0.5 h-3 w-3 shrink-0" />
-            Authentication uses bcrypt password hashing and an HTTP-only, signed session cookie. Demo data is
-            synthetic and reset-safe.
+            Passwords are hashed with bcrypt and sessions use an HTTP-only, signed cookie. The server checks the
+            Razorpay signature before it changes any balance.
           </p>
         </div>
 
         <div className="flex items-center justify-between text-[10.5px] text-muted">
-          <Link href="/" className="hover:text-ink">← Back to site</Link>
+          <Link href="/" className="hover:text-ink">
+            ← Back to site
+          </Link>
           <span className="inline-flex items-center gap-1">
-            <ShieldCheck className="h-3 w-3" /> Session expires automatically
+            <Fingerprint className="h-3 w-3" /> Session expires automatically
           </span>
         </div>
       </main>

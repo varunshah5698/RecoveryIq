@@ -15,6 +15,7 @@ import {
 import { Segmented } from "@/components/command/ui";
 import { SECTIONS } from "@/components/command/sections";
 import { useBoard, type RangeDays } from "@/components/command/context";
+import { useCommandMenu } from "@/components/app/command-menu";
 import { cn } from "@/lib/utils";
 
 const RANGES: { value: RangeDays; label: string }[] = [
@@ -25,6 +26,7 @@ const RANGES: { value: RangeDays; label: string }[] = [
 
 export function CommandBar() {
   const board = useBoard();
+  const { openMenu } = useCommandMenu();
   const [now, setNow] = useState<string>("");
   const [viewsOpen, setViewsOpen] = useState(false);
   const [viewName, setViewName] = useState("");
@@ -70,7 +72,7 @@ export function CommandBar() {
 
         <button
           type="button"
-          onClick={() => board.setPaletteOpen(true)}
+          onClick={openMenu}
           className="group flex h-7 min-w-[190px] flex-1 items-center gap-2 rounded-full border border-ink/12 bg-white px-2.5 text-left text-[10.5px] text-muted transition-colors hover:border-ink/30 sm:max-w-[280px]"
           aria-label="Open the command palette"
         >
@@ -246,7 +248,8 @@ export function ShortcutSheet() {
   const board = useBoard();
   if (!board.shortcutsOpen) return null;
   const rows = [
-    ["⌘ K", "Open the command palette"],
+    ["⌘ K", "Search cases, agents, modules and actions"],
+    ["/", "Search from anywhere"],
     ["G then P", "Jump to the portfolio explorer"],
     ["G then B", "Jump back to the top of the board"],
     ["B", "Toggle the executive brief"],

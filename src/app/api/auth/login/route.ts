@@ -43,7 +43,10 @@ export async function POST(request: Request) {
       throw new ApiError(401, "Email or password is incorrect.", "INVALID_CREDENTIALS");
     }
 
-    const agent = await db.agent.findUnique({ where: { userId: user.id }, select: { id: true } });
+    const [agent, borrower] = await Promise.all([
+      db.agent.findUnique({ where: { userId: user.id }, select: { id: true } }),
+      db.borrower.findUnique({ where: { id: user.borrowerId ?? "__none__" }, select: { id: true } }),
+    ]);
     const token = await createSessionToken(
       {
         id: user.id,
@@ -52,6 +55,7 @@ export async function POST(request: Request) {
         role: user.role,
         branchId: user.branchId,
         agentId: agent?.id ?? null,
+        borrowerId: borrower?.id ?? null,
       },
       body.remember
     );
@@ -72,7 +76,8 @@ export async function POST(request: Request) {
       data: {
         role: user.role,
         name: user.name,
-        redirect: user.role === "AGENT" ? "/agent" : "/dashboard",
+        redirect:
+          user.role === "BORROWER" ? "/borrower" : user.role === "AGENT" ? "/agent" : "/dashboard",
       },
     });
     response.cookies.set(SESSION_COOKIE, token, {

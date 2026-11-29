@@ -24,8 +24,15 @@ export function MarketingNav() {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 8);
-      const engine = document.getElementById("trail");
-      setOverDark(engine ? engine.getBoundingClientRect().bottom > 64 : false);
+      // Any dark band under the header (the engine and the handoff rail) keeps the nav inverted.
+      const probe = 64;
+      const overDarkBand = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-nav-dark]")
+      ).some((region) => {
+        const rect = region.getBoundingClientRect();
+        return rect.top <= probe && rect.bottom > probe;
+      });
+      setOverDark(overDarkBand);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });

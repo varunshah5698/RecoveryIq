@@ -1,6 +1,14 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef } from "react";
+import {
+  motion,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { cn } from "@/lib/utils";
 
 const FACTORS = [
@@ -19,9 +27,27 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function ScorePanel() {
   const reduced = useReducedMotion();
+  const root = useRef<HTMLDivElement>(null);
+  const inView = useInView(root, { once: true, margin: "-80px" });
+  const target = useMotionValue(0);
+  const spring = useSpring(target, { stiffness: 90, damping: 26, restDelta: 0.01 });
+  const score = useTransform(spring, (value) => Math.round(value));
+
+  useEffect(() => {
+    if (inView) target.set(SCORE);
+  }, [inView, target]);
 
   return (
-    <div className="rounded-[10px] border border-ink/12 bg-white">
+    <div ref={root} className="relative overflow-hidden rounded-[10px] border border-ink/12 bg-white">
+      {!reduced ? (
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 h-24 bg-gradient-to-b from-transparent via-lime/25 to-transparent"
+          initial={{ top: "-30%", opacity: 0 }}
+          animate={inView ? { top: "112%", opacity: [0, 1, 0] } : undefined}
+          transition={{ duration: 1.7, ease: "easeInOut", delay: 0.15 }}
+        />
+      ) : null}
       <div className="flex items-center justify-between border-b border-ink/10 px-5 py-3.5">
         <div className="flex items-center gap-2.5">
           <span className="h-1.5 w-1.5 rounded-full bg-lime ring-1 ring-ink/40" />
@@ -36,9 +62,9 @@ export function ScorePanel() {
         <div>
           <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">Composite score</p>
           <p className="mt-2 flex items-baseline gap-2">
-            <span className="font-mono text-[44px] font-medium leading-none tabular-nums tracking-[-0.02em]">
-              {SCORE}
-            </span>
+            <motion.span className="font-mono text-[44px] font-medium leading-none tabular-nums tracking-[-0.02em]">
+              {score}
+            </motion.span>
             <span className="font-mono text-[11px] text-muted">/ 100</span>
           </p>
         </div>

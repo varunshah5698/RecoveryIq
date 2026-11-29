@@ -1,4 +1,4 @@
-export const ROLES = ["AGENT", "L2_MANAGER", "L1_MANAGER", "EXECUTIVE"] as const;
+export const ROLES = ["AGENT", "L2_MANAGER", "L1_MANAGER", "EXECUTIVE", "BORROWER"] as const;
 export type Role = (typeof ROLES)[number];
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -6,6 +6,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   L2_MANAGER: "Level-2 Manager",
   L1_MANAGER: "Level-1 Manager",
   EXECUTIVE: "Executive",
+  BORROWER: "Borrower",
 };
 
 export const ROLE_SCOPE_LABELS: Record<Role, string> = {
@@ -13,6 +14,7 @@ export const ROLE_SCOPE_LABELS: Record<Role, string> = {
   L2_MANAGER: "Branch portfolio",
   L1_MANAGER: "Regional portfolio",
   EXECUTIVE: "Portfolio-wide",
+  BORROWER: "Own applications",
 };
 
 export const CASE_STATUSES = [
@@ -103,6 +105,17 @@ export const PAYMENT_STATUSES = [
 
 export const PTP_STATUSES = ["ACTIVE", "FULFILLED", "BROKEN", "RESCHEDULED", "CANCELLED"] as const;
 
+export const LOAN_STATUSES = ["SUBMITTED", "UNDER_REVIEW", "APPROVED", "REJECTED", "REPAID"] as const;
+export type LoanStatus = (typeof LOAN_STATUSES)[number];
+
+export const LOAN_STATUS_LABELS: Record<LoanStatus, string> = {
+  SUBMITTED: "Submitted",
+  UNDER_REVIEW: "Under review",
+  APPROVED: "Approved",
+  REJECTED: "Not approved",
+  REPAID: "Fully repaid",
+};
+
 export const AUDIT_ACTIONS = [
   "ACCOUNT_IMPORTED",
   "CASE_CREATED",
@@ -134,6 +147,9 @@ export const AUDIT_ACTIONS = [
   "LOGOUT",
   "PASSWORD_RESET_REQUESTED",
   "PERMISSION_DENIED",
+  "LOAN_APPLICATION_CREATED",
+  "LOAN_APPLICATION_DECIDED",
+  "LOAN_REPAYMENT_VERIFIED",
 ] as const;
 
 export const DEMO_NOTICE =
@@ -170,6 +186,10 @@ export const PERMISSIONS = {
   "imports.run": ["L2_MANAGER", "L1_MANAGER", "EXECUTIVE"],
   "analytics.executive": ["L1_MANAGER", "EXECUTIVE"],
   "notifications.manage": ["AGENT", "L2_MANAGER", "L1_MANAGER", "EXECUTIVE"],
+  "applications.view": ["L2_MANAGER", "L1_MANAGER", "EXECUTIVE"],
+  "applications.decide": ["L2_MANAGER", "L1_MANAGER", "EXECUTIVE"],
+  "borrower.apply": ["BORROWER"],
+  "borrower.repay": ["BORROWER"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

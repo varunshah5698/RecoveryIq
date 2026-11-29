@@ -16,14 +16,16 @@ model User {
   name         String
   email        String    @unique
   passwordHash String
-  role         String // AGENT | L2_MANAGER | L1_MANAGER | EXECUTIVE
+  role         String // AGENT | L2_MANAGER | L1_MANAGER | EXECUTIVE | BORROWER
   branchId     String?
+  borrowerId   String?   @unique
   active       Boolean   @default(true)
   lastLoginAt  DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
   branch          Branch?              @relation(fields: [branchId], references: [id])
+  borrowerProfile Borrower?            @relation(fields: [borrowerId], references: [id])
   agent           Agent?
   auditEvents     AuditEvent[]
   notifications   Notification[]
@@ -109,6 +111,9 @@ model Borrower {
   preferences      CommunicationPreference?
   payments         PaymentTransaction[]
   promises         PromiseToPay[]
+  user             User?
+  applications     LoanApplication[]
+  repaymentOrders  RepaymentOrder[]
 
   @@index([city])
   @@index([state])
@@ -581,6 +586,61 @@ model ReconciliationRecord {
   transaction PaymentTransaction @relation(fields: [transactionId], references: [id])
 
   @@map("reconciliation_records")
+}
+
+// ---------------------------------------------------------------------------
+// Borrower self-service: loan requests and Razorpay repayments
+// ---------------------------------------------------------------------------
+
+model LoanApplication {
+  id               String    @id @default(cuid())
+  reference        String    @unique
+  borrowerId       String
+  amount           Float
+  purpose          String
+  tenureMonths     Int
+  monthlyIncome    Float
+  employment       String    @default("SALARIED")
+  status           String    @default("SUBMITTED") // SUBMITTED | UNDER_REVIEW | APPROVED | REJECTED | REPAID
+  sanctionedAmount Float?
+  interestRate     Float?
+  tenureApproved   Int?
+  emiAmount        Float?
+  decisionNote     String?
+  decidedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  borrower   Borrower         @relation(fields: [borrowerId], references: [id], onDelete: Cascade)
+  repayments RepaymentOrder[]
+
+  @@index([borrowerId])
+  @@index([status])
+  @@map("loan_applications")
+}
+
+model RepaymentOrder {
+  id                String    @id @default(cuid())
+  applicationId     String
+  borrowerId        String
+  receipt           String    @unique
+  orderId           String    @unique
+  paymentId         String?   @unique
+  amount            Float
+  currency          String    @default("INR")
+  status            String    @default("CREATED") // CREATED | PAID | FAILED
+  method            String?
+  signatureVerified Boolean   @default(false)
+  failureReason     String?
+  createdAt         DateTime  @default(now())
+  paidAt            DateTime?
+
+  application LoanApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  borrower    Borrower        @relation(fields: [borrowerId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+  @@index([status])
+  @@map("repayment_orders")
 }
 
 // ---------------------------------------------------------------------------

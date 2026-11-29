@@ -101,7 +101,7 @@ export function RecoveryEngine() {
   const isHero = stage === 0;
 
   return (
-    <section id="trail" className="relative isolate bg-[#0b0c11] text-white">
+    <section id="trail" data-nav-dark className="relative isolate bg-[#0b0c11] text-white">
       <div
         ref={wrapper}
         className="relative"

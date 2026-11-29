@@ -1054,6 +1054,75 @@ async function main() {
     addAudit({ actorId: l2ByBranch.get("MUM")!.id, actorRole: "L2_MANAGER", action: "ACCOUNT_IMPORTED", entityType: "ImportJob", entityId: job.id, nextValue: JSON.stringify({ fileName: job.fileName, validRows: job.validRows, errorRows: job.errorRows }), createdAt: job.createdAt });
   }
 
+  // borrower self-service demo -------------------------------------------
+  const demoBorrower = await db.borrower.create({
+    data: {
+      name: "Rohit Sharma",
+      email: "borrower@recoveriq.demo",
+      phoneMasked: maskPhone("9820011223"),
+      phoneEnc: encryptSensitive("9820011223"),
+      city: "Mumbai",
+      state: "Maharashtra",
+      pincode: "400058",
+      language: "en-IN",
+    },
+  });
+  const demoBorrowerUser = await db.user.create({
+    data: {
+      name: "Rohit Sharma",
+      email: "borrower@recoveriq.demo",
+      passwordHash,
+      role: "BORROWER",
+      borrowerId: demoBorrower.id,
+      lastLoginAt: daysAgo(0, 8),
+    },
+  });
+  const demoLoan = await db.loanApplication.create({
+    data: {
+      reference: "RIQ-LN-2026-DEMO01",
+      borrowerId: demoBorrower.id,
+      amount: 50000,
+      purpose: "Working capital for my tailoring shop ahead of the festive season.",
+      tenureMonths: 12,
+      monthlyIncome: 48000,
+      employment: "SELF_EMPLOYED",
+      status: "APPROVED",
+      sanctionedAmount: 40000,
+      interestRate: 14,
+      tenureApproved: 12,
+      emiAmount: 3591,
+      decisionNote: "Approved on income and repayment history.",
+      decidedAt: daysAgo(6),
+      createdAt: daysAgo(9),
+    },
+  });
+  await db.repaymentOrder.create({
+    data: {
+      applicationId: demoLoan.id,
+      borrowerId: demoBorrower.id,
+      receipt: "riq_demo_repayment_0001",
+      orderId: "order_demo_seed_0001",
+      paymentId: "pay_demo_seed_0001",
+      amount: 3591,
+      status: "PAID",
+      method: "upi",
+      signatureVerified: true,
+      paidAt: daysAgo(2),
+      createdAt: daysAgo(2),
+    },
+  });
+  await db.notification.create({
+    data: {
+      userId: demoBorrowerUser.id,
+      title: "Your funds are approved",
+      body: "RIQ-LN-2026-DEMO01: ₹40,000 sanctioned at 14% for 12 months. EMI ₹3,591.",
+      kind: "LOAN",
+      href: "/borrower",
+      read: false,
+      createdAt: daysAgo(6),
+    },
+  });
+
   // notifications ---------------------------------------------------------
   const notifications = [
     { userId: l2ByBranch.get("MUM")!.id, title: "High-risk case needs review", body: "3 critical-risk cases entered the Mumbai queue today.", kind: "RISK", href: "/risk" },
@@ -1117,7 +1186,7 @@ async function main() {
     messages: await db.outboundMessage.count(),
   };
   console.log("Seed complete", counts);
-  console.log("Demo logins (password Demo@1234): executive@recoveriq.demo, l1.manager@recoveriq.demo, l2.manager@recoveriq.demo, agent@recoveriq.demo");
+  console.log("Demo logins (password Demo@1234): executive@recoveriq.demo, l1.manager@recoveriq.demo, l2.manager@recoveriq.demo, agent@recoveriq.demo, borrower@recoveriq.demo");
 }
 
 main()

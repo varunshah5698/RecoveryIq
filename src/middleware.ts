@@ -13,6 +13,8 @@ const PROTECTED_PREFIXES = [
   "/compliance",
   "/notifications",
   "/audit",
+  "/applications",
+  "/borrower",
 ];
 
 export async function middleware(request: NextRequest) {
@@ -37,6 +39,8 @@ export async function middleware(request: NextRequest) {
     { prefix: "/digital", roles: ["L2_MANAGER", "L1_MANAGER", "EXECUTIVE"] },
     { prefix: "/compliance", roles: ["L2_MANAGER", "L1_MANAGER", "EXECUTIVE"] },
     { prefix: "/audit", roles: ["L2_MANAGER", "L1_MANAGER", "EXECUTIVE"] },
+    { prefix: "/applications", roles: ["L2_MANAGER", "L1_MANAGER", "EXECUTIVE"] },
+    { prefix: "/borrower", roles: ["BORROWER"] },
   ];
 
   if (session) {
@@ -45,7 +49,7 @@ export async function middleware(request: NextRequest) {
     );
     if (restricted && !restricted.roles.includes(session.role)) {
       const url = request.nextUrl.clone();
-      url.pathname = "/dashboard";
+      url.pathname = session.role === "BORROWER" ? "/borrower" : "/dashboard";
       url.search = "";
       url.searchParams.set("denied", restricted.prefix.replace("/", ""));
       return NextResponse.redirect(url);
@@ -54,7 +58,7 @@ export async function middleware(request: NextRequest) {
 
   if (pathname === "/login" && session) {
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
+    url.pathname = session.role === "BORROWER" ? "/borrower" : "/dashboard";
     url.search = "";
     return NextResponse.redirect(url);
   }
@@ -75,6 +79,8 @@ export const config = {
     "/compliance/:path*",
     "/notifications/:path*",
     "/audit/:path*",
+    "/applications/:path*",
+    "/borrower/:path*",
     "/login",
   ],
 };

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Banknote,
   Bell,
   ChevronLeft,
   ChevronRight,
@@ -22,6 +23,7 @@ import {
   Smartphone,
   Wallet,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import { Logo, LogoMark } from "@/components/ui/logo";
 import { Avatar } from "@/components/ui/avatar";
@@ -29,6 +31,11 @@ import { ROLE_LABELS, ROLE_SCOPE_LABELS, can, type Role } from "@/lib/constants"
 import type { SessionUser } from "@/lib/auth";
 import { cn, timeAgo } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
+import {
+  CommandMenuProvider,
+  useCommandMenu,
+  type CommandModule,
+} from "@/components/app/command-menu";
 
 interface NotificationItem {
   id: string;
@@ -43,7 +50,7 @@ interface NotificationItem {
 interface NavItem {
   href: string;
   label: string;
-  icon: React.ElementType;
+  icon: LucideIcon;
   permission?: Parameters<typeof can>[1];
   badge?: string;
 }
@@ -64,6 +71,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { href: "/agent", label: "Agent workspace", icon: Smartphone },
       { href: "/digital", label: "Digital recovery", icon: MessageSquareText, permission: "digital.view" },
       { href: "/payments", label: "Payments & PTP", icon: Wallet },
+      { href: "/applications", label: "Loan requests", icon: Banknote, permission: "applications.view" },
     ],
   },
   {
@@ -83,6 +91,7 @@ const CRUMB_LABELS: Record<string, string> = {
   agent: "Agent workspace",
   digital: "Digital recovery",
   payments: "Payments & PTP",
+  applications: "Loan requests",
   sentiment: "Borrower sentiment",
   compliance: "Compliance & audit",
   notifications: "Notifications",
@@ -100,14 +109,46 @@ export function AppShell({
   unread: number;
   children: React.ReactNode;
 }) {
+  const role = user.role as Role;
+  const modules: CommandModule[] = NAV.flatMap((group) =>
+    group.items
+      .filter((item) => !item.permission || can(role, item.permission))
+      .map((item) => ({
+        href: item.href,
+        label: item.label,
+        hint: group.section,
+        icon: item.icon,
+      }))
+  );
+
+  return (
+    <CommandMenuProvider role={role} modules={modules}>
+      <Shell user={user} notifications={notifications} unread={unread}>
+        {children}
+      </Shell>
+    </CommandMenuProvider>
+  );
+}
+
+function Shell({
+  user,
+  notifications,
+  unread,
+  children,
+}: {
+  user: SessionUser;
+  notifications: NotificationItem[];
+  unread: number;
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
+  const { openMenu } = useCommandMenu();
   const router = useRouter();
   const toast = useToast();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
-  const [query, setQuery] = useState("");
   const notifRef = useRef<HTMLDivElement>(null);
   const userRef = useRef<HTMLDivElement>(null);
 
@@ -300,24 +341,28 @@ export function AppShell({
               ))}
             </nav>
 
-            <form
-              className="relative ml-auto hidden w-full max-w-[300px] sm:block"
-              onSubmit={(event) => {
-                event.preventDefault();
-                router.push(`/portfolio?q=${encodeURIComponent(query)}`);
-              }}
+            <button
+              type="button"
+              onClick={openMenu}
+              className="relative ml-auto hidden h-9 w-full max-w-[300px] items-center gap-2 rounded-full border border-ink/12 bg-mist/70 pl-9 pr-2 text-left text-[11.5px] text-muted transition-colors hover:border-ink/30 hover:bg-white sm:flex"
+              aria-label="Search cases, agents, modules and actions"
             >
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search cases, borrowers, IDs…"
-                className="h-9 w-full rounded-full border border-ink/12 bg-mist/70 pl-9 pr-3 text-[11.5px] outline-none transition-colors placeholder:text-muted/70 focus:border-ink focus:bg-white focus:ring-2 focus:ring-lime/50"
-                aria-label="Search cases"
-              />
-            </form>
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2" />
+              <span className="truncate">Search cases, agents, actions…</span>
+              <kbd className="ml-auto shrink-0 rounded border border-ink/12 bg-white px-1.5 py-0.5 font-mono text-[9px] text-muted">
+                ⌘K
+              </kbd>
+            </button>
 
             <div className="ml-auto flex items-center gap-1.5 sm:ml-2">
+              <button
+                type="button"
+                onClick={openMenu}
+                className="rounded-full border border-ink/12 p-2 hover:bg-mist sm:hidden"
+                aria-label="Search"
+              >
+                <Search className="h-4 w-4" />
+              </button>
               <div className="hidden items-center gap-1.5 rounded-full border border-ink/10 px-2.5 py-1 md:flex">
                 <span className="h-1.5 w-1.5 rounded-full bg-lime-deep" />
                 <span className="text-[10px] font-medium text-muted">{ROLE_LABELS[user.role as Role]}</span>
