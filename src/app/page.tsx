@@ -11,7 +11,6 @@ import {
 } from "@/components/landing/sections";
 import { MarketingFooter } from "@/components/landing/footer";
 import { InteractionLab } from "@/components/fx/interaction-lab";
-import { PixelFxLab } from "@/components/fx/pixel-fx-lab";
 import { PixelCursor } from "@/components/fx/pixel-cursor";
 import { GlobalChrome } from "@/components/fx/tool-rail";
 import { PrefsProvider } from "@/components/fx/prefs";
@@ -30,7 +29,6 @@ export default function LandingPage() {
         <ChapterRail />
         <InteractionLab />
         <ModulesSection />
-        <PixelFxLab />
         <ScoringSection />
         <SecuritySection />
         <CtaSection />
