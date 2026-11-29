@@ -17,12 +17,9 @@
     "setup": "pnpm db:push && pnpm db:seed",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
-    "turso:setup": "tsx scripts/turso-setup.ts"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@libsql/client": "0.8.1",
-    "@prisma/adapter-libsql": "6.19.3",
     "@prisma/client": "6.19.3",
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",

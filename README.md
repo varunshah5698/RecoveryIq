@@ -209,16 +209,6 @@ and the demo database seeds itself on first boot.
 > deploy or restart. Enable the commented-out disk in `render.yaml` on a paid
 > instance if you need data to persist.
 
-### Vercel
-
-Vercel's serverless filesystem is ephemeral, so the SQLite file cannot be used
-there. The app supports a hosted libSQL database (Turso) through the Prisma
-adapter; set `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN` to switch automatically.
-
-See [`docs/VERCEL.md`](docs/VERCEL.md) for the full setup:
-create a Turso database, run `pnpm turso:setup` once, then import the repo on
-Vercel with the same secrets.
-
 ---
 
 ## Production checklist

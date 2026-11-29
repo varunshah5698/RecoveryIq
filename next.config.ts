@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["@prisma/client", "bcryptjs", "@prisma/adapter-libsql", "@libsql/client"],
+  serverExternalPackages: ["@prisma/client", "bcryptjs"],
   experimental: {
     optimizePackageImports: ["lucide-react", "recharts", "framer-motion"],
   },
