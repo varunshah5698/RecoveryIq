@@ -2,8 +2,8 @@ import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
-import { db } from "./db";
 import { SESSION_COOKIE, signSession, verifySession } from "./session";
+import { convexClient, authBridgeKey, api } from "./convex";
 import type { Role } from "./constants";
 
 export interface SessionUser {
@@ -60,9 +60,9 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const payload = await verifySession(token);
   if (!payload) return null;
 
-  const user = await db.user.findUnique({
-    where: { id: payload.sub },
-    include: { branch: true, agent: true, borrowerProfile: true },
+  const user = await convexClient().query(api.auth.sessionUser, {
+    key: authBridgeKey(),
+    userId: payload.sub,
   });
   if (!user || !user.active) return null;
 
@@ -72,11 +72,11 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     email: user.email,
     role: user.role as Role,
     branchId: user.branchId,
-    branchName: user.branch?.name ?? null,
-    region: user.branch?.region ?? null,
-    agentId: user.agent?.id ?? null,
-    agentName: user.agent?.name ?? null,
-    borrowerId: user.borrowerProfile?.id ?? user.borrowerId,
+    branchName: user.branchName,
+    region: user.region,
+    agentId: user.agentId,
+    agentName: user.agentName,
+    borrowerId: user.borrowerId,
   };
 });
 

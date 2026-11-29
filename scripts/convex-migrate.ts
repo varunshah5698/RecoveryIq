@@ -45,6 +45,10 @@ for (const model of models) visit(model);
 
 const ids = new Map<string, string>(); // `${prismaTable}:${cuid}` -> convex id
 
+// Tables whose Prisma ids stay exposed while the remaining services still read SQLite.
+// The auth slice resolves sessions and joins through these legacy ids.
+const LEGACY_TABLES = new Set(["users", "branches", "agents", "borrowers"]);
+
 // Foreign keys that Prisma stores as bare strings (no @relation, so DMMF can't see them).
 const EXTRA_FK: Record<string, string> = {
   "DigitalCampaign.createdById": "User",
@@ -62,7 +66,10 @@ for (const modelName of order) {
   const fkByField = new Map(
     model.fields
       .filter((f) => f.kind === "object" && f.relationFromFields?.length)
-      .map((f) => [f.relationFromFields![0], models.find((m) => m.name === f.type)!])
+      .map((f) => [
+        f.relationFromFields![0],
+        { target: models.find((m) => m.name === f.type)!, required: f.isRequired },
+      ])
   );
   const dates = new Set(
     model.fields.filter((f) => f.kind === "scalar" && f.type === "DateTime").map((f) => f.name)
@@ -77,15 +84,28 @@ for (const modelName of order) {
         continue;
       }
       const extra = EXTRA_FK[`${model.name}.${field}`];
-      const target = fkByField.get(field) ?? (extra ? models.find((m) => m.name === extra) : undefined);
-      if (target) {
-        const mapped = ids.get(`${convexTable(target.dbName ?? target.name)}:${value}`);
-        if (!mapped) throw new Error(`unmapped ${modelName}.${field} -> ${String(value)}`);
+      const fk =
+        fkByField.get(field) ??
+        (extra
+          ? {
+              target: models.find((m) => m.name === extra)!,
+              required: model.fields.find((f) => f.name === field)?.isRequired ?? false,
+            }
+          : undefined);
+      if (fk) {
+        const mapped = ids.get(`${convexTable(fk.target.dbName ?? fk.target.name)}:${value}`);
+        // Rows can reference records deleted between the two reads; only
+        // required relations abort the copy.
+        if (!mapped) {
+          if (!fk.required) continue;
+          throw new Error(`unmapped ${modelName}.${field} -> ${String(value)}`);
+        }
         doc[field] = mapped;
         continue;
       }
       doc[field] = value;
     }
+    if (LEGACY_TABLES.has(table)) doc.legacyId = row.id;
     return doc;
   });
 

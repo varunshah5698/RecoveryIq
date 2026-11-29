@@ -18,10 +18,13 @@ export default defineSchema({
     lastLoginAt: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
+    // Prisma id retained while the remaining services still use the SQLite store.
+    legacyId: v.optional(v.string()),
   })
     .index("by_email", ["email"])
     .index("by_role", ["role"])
-    .index("by_borrower", ["borrowerId"]),
+    .index("by_borrower", ["borrowerId"])
+    .index("by_legacy_id", ["legacyId"]),
 
   passwordResetTokens: defineTable({
     userId: v.id("users"),
@@ -40,6 +43,7 @@ export default defineSchema({
     city: v.string(),
     state: v.string(),
     createdAt: v.number(),
+    legacyId: v.optional(v.string()),
   })
     .index("by_code", ["code"])
     .index("by_region", ["region"]),
@@ -62,6 +66,7 @@ export default defineSchema({
     address: v.optional(v.string()),
     language: v.string(),
     createdAt: v.number(),
+    legacyId: v.optional(v.string()),
   })
     .index("by_city", ["city"])
     .index("by_state", ["state"])
@@ -184,6 +189,7 @@ export default defineSchema({
     lng: v.number(),
     userId: v.optional(v.id("users")),
     createdAt: v.number(),
+    legacyId: v.optional(v.string()),
   })
     .index("by_employee_code", ["employeeCode"])
     .index("by_branch", ["branchId"])

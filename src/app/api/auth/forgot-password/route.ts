@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { convexClient, authBridgeKey, api } from "@/lib/convex";
 import { assertSameOrigin, fail, ok, parseBody, rateLimit, requestMeta } from "@/lib/api";
 import { recordAudit } from "@/lib/audit";
 import { randomToken, sha256 } from "@/lib/masking";
@@ -14,24 +14,22 @@ export async function POST(request: Request) {
     const limit = rateLimit(`forgot:${meta.ip}`, 5, 15 * 60 * 1000);
     if (!limit.allowed) return ok({ sent: true });
 
-    const user = await db.user.findUnique({ where: { email: email.toLowerCase() } });
-    if (!user) {
+    const token = randomToken(32);
+    const resetUser = await convexClient().mutation(api.auth.createResetToken, {
+      key: authBridgeKey(),
+      email: email.toLowerCase(),
+      tokenHash: sha256(token),
+      expiresAt: Date.now() + 30 * 60 * 1000,
+    });
+    if (!resetUser) {
       return ok({ sent: true, message: "If an account exists, a reset link has been generated." });
     }
 
-    const token = randomToken(32);
-    await db.passwordResetToken.create({
-      data: {
-        userId: user.id,
-        tokenHash: sha256(token),
-        expiresAt: new Date(Date.now() + 30 * 60 * 1000),
-      },
-    });
     await recordAudit({
-      actor: { id: user.id, role: user.role },
+      actor: { id: resetUser.userId, role: resetUser.role },
       action: "PASSWORD_RESET_REQUESTED",
       entityType: "User",
-      entityId: user.id,
+      entityId: resetUser.userId,
       source: "WEB_APP",
       ip: meta.ip,
     });

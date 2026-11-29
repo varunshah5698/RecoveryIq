@@ -8,6 +8,9 @@
  * @module
  */
 
+import type * as auth from "../auth.js";
+import type * as lib_audit from "../lib/audit.js";
+import type * as lib_guard from "../lib/guard.js";
 import type * as migrate from "../migrate.js";
 
 import type {
@@ -17,6 +20,9 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  auth: typeof auth;
+  "lib/audit": typeof lib_audit;
+  "lib/guard": typeof lib_guard;
   migrate: typeof migrate;
 }>;
 

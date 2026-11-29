@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { convexClient, authBridgeKey, api } from "@/lib/convex";
 import { verifyPassword, createSessionToken } from "@/lib/auth";
 import { SESSION_COOKIE, REMEMBER_DAYS, SESSION_HOURS } from "@/lib/session";
 import { ApiError } from "@/lib/errors";
@@ -24,7 +24,10 @@ export async function POST(request: Request) {
       throw new ApiError(429, "Too many sign-in attempts. Please wait a few minutes and try again.", "RATE_LIMITED");
     }
 
-    const user = await db.user.findUnique({ where: { email: body.email.toLowerCase() } });
+    const user = await convexClient().query(api.auth.loginUser, {
+      key: authBridgeKey(),
+      email: body.email.toLowerCase(),
+    });
     if (!user || !user.active) {
       throw new ApiError(401, "Email or password is incorrect.", "INVALID_CREDENTIALS");
     }
@@ -43,10 +46,6 @@ export async function POST(request: Request) {
       throw new ApiError(401, "Email or password is incorrect.", "INVALID_CREDENTIALS");
     }
 
-    const [agent, borrower] = await Promise.all([
-      db.agent.findUnique({ where: { userId: user.id }, select: { id: true } }),
-      db.borrower.findUnique({ where: { id: user.borrowerId ?? "__none__" }, select: { id: true } }),
-    ]);
     const token = await createSessionToken(
       {
         id: user.id,
@@ -54,13 +53,13 @@ export async function POST(request: Request) {
         name: user.name,
         role: user.role,
         branchId: user.branchId,
-        agentId: agent?.id ?? null,
-        borrowerId: borrower?.id ?? null,
+        agentId: user.agentId,
+        borrowerId: user.borrowerId,
       },
       body.remember
     );
 
-    await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+    await convexClient().mutation(api.auth.touchLogin, { key: authBridgeKey(), userId: user.id });
     await recordAudit({
       actor: { id: user.id, role: user.role },
       action: "LOGIN_SUCCESS",

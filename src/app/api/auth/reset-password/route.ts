@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { convexClient, authBridgeKey, api } from "@/lib/convex";
 import { hashPassword } from "@/lib/auth";
 import { ApiError } from "@/lib/errors";
 import { assertSameOrigin, fail, ok, parseBody, rateLimit, requestMeta } from "@/lib/api";
@@ -23,25 +23,21 @@ export async function POST(request: Request) {
     const limit = rateLimit(`reset:${meta.ip}`, 10, 15 * 60 * 1000);
     if (!limit.allowed) throw new ApiError(429, "Too many attempts. Please wait.", "RATE_LIMITED");
 
-    const record = await db.passwordResetToken.findUnique({
-      where: { tokenHash: sha256(body.token) },
-      include: { user: true },
+    const passwordHash = await hashPassword(body.password);
+    const resetUser = await convexClient().mutation(api.auth.consumeResetToken, {
+      key: authBridgeKey(),
+      tokenHash: sha256(body.token),
+      passwordHash,
     });
-    if (!record || record.usedAt || record.expiresAt < new Date()) {
+    if (!resetUser) {
       throw new ApiError(400, "This reset link is invalid or has expired.", "INVALID_TOKEN");
     }
 
-    const passwordHash = await hashPassword(body.password);
-    await db.$transaction([
-      db.user.update({ where: { id: record.userId }, data: { passwordHash } }),
-      db.passwordResetToken.update({ where: { id: record.id }, data: { usedAt: new Date() } }),
-    ]);
-
     await recordAudit({
-      actor: { id: record.userId, role: record.user.role },
+      actor: { id: resetUser.userId, role: resetUser.role },
       action: "PASSWORD_RESET_REQUESTED",
       entityType: "User",
-      entityId: record.userId,
+      entityId: resetUser.userId,
       source: "WEB_APP",
       ip: meta.ip,
       next: { event: "PASSWORD_RESET_COMPLETED" },
