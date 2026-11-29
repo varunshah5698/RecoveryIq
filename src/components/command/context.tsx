@@ -244,7 +244,6 @@ function useBoardValue({
   const [done, setDone] = useStored<Record<string, boolean>>("riq.cc.done", {});
   const [notes, setNotes] = useStored<BoardNote[]>("riq.cc.notes", []);
   const [savedViews, setSavedViews] = useStored<SavedView[]>("riq.cc.views", []);
-  const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
   /* ---------------------------------------------------------- derived series */
@@ -509,8 +508,6 @@ function useBoardValue({
     copyLink,
     alerts,
     casesById,
-    paletteOpen,
-    setPaletteOpen,
     shortcutsOpen,
     setShortcutsOpen,
   };

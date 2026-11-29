@@ -96,8 +96,8 @@ export default async function SentimentPage() {
     <div>
       <PageHeader
         eyebrow="Borrower sentiment intelligence"
-        title="Listen before you act."
-        description="Statements from visits, calls and digital feedback are preserved verbatim and classified with a transparent rule-based method. Read the emotional map, then check the sample before you act on it."
+        title="Read the statements, then the sample."
+        description="Statements from visits, calls and digital feedback are preserved verbatim and classified with a transparent rule-based method. Read the statements, then check the sample size before you act."
         meta={
           <>
             <Pill tone="lime">

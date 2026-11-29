@@ -156,7 +156,7 @@ export const DEMO_NOTICE =
   "Synthetic demonstration data. No real borrower, bank or payment-provider records are used.";
 
 export const SANDBOX_NOTICE =
-  "Sandbox gateway. Payments are simulated locally with signed webhook events — no real money moves.";
+  "Sandbox gateway. Payments are simulated locally with signed webhook events. No real money moves.";
 
 export const PERMISSIONS = {
   "cases.view": ["AGENT", "L2_MANAGER", "L1_MANAGER", "EXECUTIVE"],

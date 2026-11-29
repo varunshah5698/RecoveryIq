@@ -117,7 +117,7 @@ export function NoteCapture({ cases }: { cases: CaseOption[] }) {
       <div className="border-b border-line-soft px-5 py-4">
         <h3 className="text-[15px] font-semibold tracking-tight">Capture a borrower statement</h3>
         <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
-          The original words are stored verbatim with language and source. Sentiment is a small, explainable signal — it never triggers collection action on its own.
+          The original words are stored verbatim with language and source. Sentiment is a small, explainable signal. It never triggers collection action on its own.
         </p>
       </div>
       <div className="space-y-3 p-5">

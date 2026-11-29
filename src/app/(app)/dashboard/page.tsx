@@ -29,8 +29,8 @@ export default async function DashboardPage({
     <div>
       <PageHeader
         eyebrow="Executive command centre"
-        title="Recovery, in one view."
-        description={`One live board for the shared case record — ${data.range.label.toLowerCase()}. Every figure is computed from the same rows; projections are labelled and comparisons use real prior-period data only.`}
+        title="The recovery book in one view."
+        description={`One live board for the shared case record, ${data.range.label.toLowerCase()}. Every figure is computed from the same rows. Projections are labelled and comparisons use real prior-period data only.`}
         meta={
           <>
             <span className="rounded-full border border-ink/10 bg-white px-2.5 py-1 font-mono text-[10px] text-muted">

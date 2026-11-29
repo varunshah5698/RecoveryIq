@@ -20,11 +20,7 @@ import { ROLE_LABELS, ROLE_SCOPE_LABELS, can, type Role } from "@/lib/constants"
 import type { SessionUser } from "@/lib/auth";
 import { cn, timeAgo } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
-import {
-  CommandMenuProvider,
-  useCommandMenu,
-  type CommandModule,
-} from "@/components/app/command-menu";
+import { CommandMenuProvider, useCommandMenu } from "@/components/app/command-menu";
 import { APP_NAV } from "@/components/app/nav-items";
 
 interface NotificationItem {
@@ -65,19 +61,9 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const role = user.role as Role;
-  const modules: CommandModule[] = APP_NAV.flatMap((group) =>
-    group.items
-      .filter((item) => !item.permission || can(role, item.permission))
-      .map((item) => ({
-        href: item.href,
-        label: item.label,
-        hint: group.section,
-        icon: item.icon,
-      }))
-  );
 
   return (
-    <CommandMenuProvider role={role} modules={modules}>
+    <CommandMenuProvider role={role}>
       <Shell user={user} notifications={notifications} unread={unread}>
         {children}
       </Shell>

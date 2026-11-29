@@ -295,7 +295,7 @@ export function CaseExplorer({
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {debouncedQ ? (
               <span className="inline-flex items-center gap-1 rounded-full border border-ink/15 bg-mist px-2 py-0.5 text-[10px]">
-                “{debouncedQ}”
+                "{debouncedQ}"
                 <button onClick={() => setQ("")} aria-label="Clear search" className="text-muted hover:text-ink">
                   <X className="h-2.5 w-2.5" />
                 </button>

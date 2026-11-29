@@ -378,7 +378,7 @@ export async function verifyTransaction(
         title: fullyPaid ? "Case paid in full" : "Payment verified",
         body: `${txn.case.caseCode} · ₹${txn.amount.toLocaleString("en-IN")} verified${fullyPaid ? " · case marked paid" : ""}.`,
         kind: "PAYMENT",
-        href: `/portfolio/${txn.caseId}`,
+        href: `/portfolio/${txn.caseId}?tab=payments`,
       },
       tx
     );
@@ -471,7 +471,7 @@ export async function refundPayment(
         title: "Payment refunded",
         body: `${txn.case.caseCode} · ₹${txn.amount.toLocaleString("en-IN")} refunded. Case balance restored.`,
         kind: "PAYMENT",
-        href: `/portfolio/${txn.caseId}`,
+        href: `/portfolio/${txn.caseId}?tab=payments`,
       },
       tx
     );

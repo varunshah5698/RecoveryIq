@@ -56,9 +56,18 @@ const PTP_TONES: Record<string, string> = {
 const TH = "px-4 py-2.5 text-[9px] font-semibold uppercase tracking-[0.08em] text-muted";
 const TD = "px-4 py-2.5";
 
-export default async function CaseDetailPage({ params }: { params: Promise<{ caseId: string }> }) {
-  const user = await requireUser("/portfolio");
+export default async function CaseDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ caseId: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const { caseId } = await params;
+  const { tab } = await searchParams;
+  /* Carry the deep link through sign-in, not just the case. */
+  const signedOutTarget = `/portfolio/${caseId}${typeof tab === "string" ? `?tab=${encodeURIComponent(tab)}` : ""}`;
+  const user = await requireUser(signedOutTarget);
 
   let record: Awaited<ReturnType<typeof getCaseForUser>>;
   try {
@@ -341,7 +350,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ cas
                 </div>
               ) : (
                 <p className="mt-2 rounded-xl border border-white/10 px-2.5 py-2 text-[10px] text-white/40">
-                  No scheduled tasks. Use More → Schedule follow-up.
+                  No scheduled tasks. Use More, then Schedule follow-up.
                 </p>
               )}
             </div>
@@ -1311,6 +1320,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ cas
 
       <div className="mt-4">
         <CaseTabs
+          initialTab={typeof tab === "string" ? tab : undefined}
           tabs={[
             { id: "overview", label: "Overview", content: overview },
             { id: "borrower", label: "Borrower", content: borrower },

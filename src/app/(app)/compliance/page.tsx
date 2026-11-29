@@ -134,7 +134,7 @@ export default async function CompliancePage() {
     <div>
       <PageHeader
         eyebrow="Compliance, audit & security centre"
-        title="Every action leaves a mark."
+        title="Every action is recorded."
         description="Append-only audit events, least-privilege permissions, contact restrictions and export monitoring across the recovery operation."
         meta={
           <>

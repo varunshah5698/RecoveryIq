@@ -11,7 +11,7 @@ test("public landing page presents the product", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("One case file");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("overdue");
-  await expect(page.getByText("One case. One trail. Full visibility.").first()).toBeVisible();
+  await expect(page.getByText("Every case keeps one trail.").first()).toBeVisible();
   await expect(page.getByRole("link", { name: /Open the demo/i }).first()).toBeVisible();
   await expect(page.getByText("The recovery trail").first()).toBeVisible();
 
@@ -34,7 +34,7 @@ test("invalid credentials are rejected", async ({ page }) => {
 test("executive can open the command centre and drill into a case", async ({ page }) => {
   await login(page);
   await page.waitForURL("**/dashboard");
-  await expect(page.getByRole("heading", { name: "Recovery, in one view." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "The recovery book in one view." })).toBeVisible();
   await expect(page.getByText("Recovery this month")).toBeVisible();
   await expect(page.getByText("Where the book sits")).toBeVisible();
   await expect(page.getByText("Recovery trend")).toBeVisible();

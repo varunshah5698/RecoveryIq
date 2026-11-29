@@ -162,7 +162,7 @@ export function AgentsPanel() {
         })}
         {rows.length === 0 ? (
           <li className="flex items-center justify-center gap-1.5 py-8 text-[10px] text-muted">
-            <Users className="h-4 w-4 opacity-40" /> No agent matches “{board.agentQuery || localQuery}”.
+            <Users className="h-4 w-4 opacity-40" /> No agent matches "{board.agentQuery || localQuery}".
           </li>
         ) : null}
       </ul>

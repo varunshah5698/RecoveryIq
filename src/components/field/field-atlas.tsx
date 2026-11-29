@@ -278,7 +278,7 @@ export function FieldAtlas({
     <Panel
       id="atlas"
       eyebrow="Geospatial · live"
-      title="Every borrower, on the ground."
+      title="Open field borrowers by location"
       description="A real, rotatable basemap with 3D terrain and every open field borrower plotted. Drag to orbit, scroll to zoom, right-drag to tilt."
       className={className}
       action={
@@ -304,7 +304,7 @@ export function FieldAtlas({
           </button>
         </div>
       }
-      footnote="Borrower points are approximate, derived from city + PIN — never a doorstep. Basemap © OpenStreetMap contributors · terrain: Mapzen / AWS. Open data, no API key."
+      footnote="Borrower points are approximate, derived from city and PIN, never a doorstep. Basemap © OpenStreetMap contributors · terrain: Mapzen / AWS. Open data, no API key."
     >
       <div className="grid flex-1 gap-3 lg:grid-cols-[minmax(0,1fr)_248px]">
         <div className="relative h-[430px] overflow-hidden rounded-2xl border border-ink/12 bg-[#E8EDE3] lg:h-[500px]">

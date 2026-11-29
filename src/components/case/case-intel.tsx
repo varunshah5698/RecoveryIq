@@ -631,7 +631,7 @@ export function CaseIntel(props: CaseIntelProps) {
         </Panel>
 
         <Panel
-          label="Voice of borrower"
+          label="Borrower sentiment"
           title="Sentiment mix"
           className="xl:col-span-3"
           action={<span className="font-mono text-[9px] text-muted">{sentimentTotal} reads</span>}
@@ -691,7 +691,7 @@ export function CaseIntel(props: CaseIntelProps) {
         </Panel>
 
         <Panel
-          label="Rhythm"
+          label="Weekly activity"
           title="Last 12 weeks of activity"
           className="md:col-span-2 xl:col-span-5"
           action={<Activity className="h-4 w-4 text-muted" />}

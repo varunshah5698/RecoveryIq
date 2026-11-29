@@ -73,7 +73,7 @@ export function ScorePanel() {
             <span className="h-1 w-1 rounded-full bg-ink" />
             High risk
           </span>
-          <p className="mt-2 font-mono text-[9px] text-muted">route → field</p>
+          <p className="mt-2 font-mono text-[9px] text-muted">routed to field</p>
         </div>
       </div>
 

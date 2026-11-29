@@ -27,7 +27,7 @@ import { PortalGate } from "@/components/auth/portal-gate";
 import { cn } from "@/lib/utils";
 
 const DEMO_ACCOUNTS = [
-  { role: "Executive (Admin)", email: "executive@recoveriq.demo", scope: "Portfolio-wide analytics", tone: "bg-ink text-white" },
+  { role: "Executive", email: "executive@recoveriq.demo", scope: "Portfolio-wide analytics", tone: "bg-ink text-white" },
   { role: "Level-1 Manager", email: "l1.manager@recoveriq.demo", scope: "West region", tone: "bg-white text-ink" },
   { role: "Level-2 Manager", email: "l2.manager@recoveriq.demo", scope: "Mumbai branch", tone: "bg-white text-ink" },
   { role: "Field Agent", email: "agent@recoveriq.demo", scope: "Assigned cases only", tone: "bg-lime text-ink" },
@@ -217,7 +217,7 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
             </span>
           </h1>
           <p className="mt-4 max-w-md text-[13px] leading-relaxed text-ink/65">
-            Operators open the recovery command centre. Borrowers open a private portal to request funds and repay
+            Staff open the recovery command centre. Borrowers open a private portal to request funds and repay
             through Razorpay.
           </p>
 
@@ -226,7 +226,7 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
               <div className="flex items-center justify-between">
                 <Landmark className="h-4 w-4 text-lime" />
                 <span className="rounded-full bg-white/10 px-2 py-0.5 text-[8.5px] uppercase tracking-wider text-white/60">
-                  Admin
+                  Staff
                 </span>
               </div>
               <p className="mt-2 text-[12.5px] font-semibold">Recovery command centre</p>
@@ -273,7 +273,7 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
               </h2>
               <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
                 {portal === "STAFF"
-                  ? "Admin, managers and field agents use one shared case record."
+                  ? "Executives, managers and field agents use one shared case record."
                   : registering
                     ? "Create a borrower account to request funds and repay online."
                     : "Sign in to see your limit, application status and repayments."}
@@ -309,7 +309,7 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
                   <ArrowUpRight className="h-3.5 w-3.5 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 )}
               </div>
-              <p className="mt-2 text-[12.5px] font-semibold">Admin / Team</p>
+              <p className="mt-2 text-[12.5px] font-semibold">Staff</p>
               <p className={cn("text-[10px] leading-snug", portal === "STAFF" ? "text-white/45" : "text-muted")}>
                 Fixed demo logins
               </p>
@@ -561,7 +561,7 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
           {portal === "STAFF" ? (
             <div className="mt-6">
               <div className="mb-2.5 flex items-center gap-2">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">Demo accounts</span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">Demo staff accounts</span>
                 <span className="h-px flex-1 bg-line-soft" />
                 <span className="text-[10px] text-muted">Password: Demo@1234</span>
               </div>

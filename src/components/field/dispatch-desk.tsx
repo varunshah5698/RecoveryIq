@@ -92,7 +92,7 @@ export function DispatchDesk({
     <Panel
       id="dispatch"
       eyebrow="Allocation"
-      title="Dispatch desk."
+      title="Dispatch desk"
       description={
         city
           ? `Best-fit agents for open cases in ${city}, ranked by territory, headroom and rating.`

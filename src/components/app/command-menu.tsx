@@ -15,6 +15,7 @@ import { ArrowRight, CornerDownLeft, Loader2, Search, X, type LucideIcon } from 
 import { Avatar } from "@/components/ui/avatar";
 import { useToast } from "@/components/ui/toast";
 import { can, type Role } from "@/lib/constants";
+import { APP_NAV } from "@/components/app/nav-items";
 import { cn, formatINR } from "@/lib/utils";
 
 export type CommandGroup = "Actions" | "Cases" | "Agents" | "Modules" | "On this page";
@@ -98,16 +99,22 @@ function isTyping(target: EventTarget | null) {
   return ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable;
 }
 
-export function CommandMenuProvider({
-  role,
-  modules,
-  children,
-}: {
-  role: Role;
-  modules: CommandModule[];
-  children: ReactNode;
-}) {
+export function CommandMenuProvider({ role, children }: { role: Role; children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const modules = useMemo<CommandModule[]>(
+    () =>
+      APP_NAV.flatMap((group) =>
+        group.items
+          .filter((item) => !item.permission || can(role, item.permission))
+          .map((item) => ({
+            href: item.href,
+            label: item.label,
+            hint: group.section,
+            icon: item.icon,
+          }))
+      ),
+    [role]
+  );
   const writers = useRef(new Map<string, () => Command[]>());
   const pathname = usePathname();
 
@@ -474,9 +481,9 @@ function CommandMenuDialog({
         <div id="command-results" role="listbox" className="max-h-[56vh] overflow-y-auto scrollbar-thin p-2">
           {items.length === 0 ? (
             <div className="px-3 py-10 text-center">
-              <p className="text-[12.5px] font-medium">Nothing matches “{query.trim()}”.</p>
+              <p className="text-[12.5px] font-medium">Nothing matches "{query.trim()}".</p>
               <p className="mt-1 text-[11px] text-muted">
-                Try a case code, a borrower name, a module, or “automate”.
+                Try a case code, a borrower name, a module, or "automate".
               </p>
             </div>
           ) : (

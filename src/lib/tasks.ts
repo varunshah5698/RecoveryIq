@@ -89,7 +89,7 @@ export async function runAutomation(user: SessionUser) {
           title: "Promise to pay broken",
           body: `${ptp.case.caseCode} · ${ptp.case.borrower.name} missed ₹${ptp.amount.toLocaleString("en-IN")}. Follow-up task created.`,
           kind: "PTP_BROKEN",
-          href: `/portfolio/${ptp.caseId}`,
+          href: `/portfolio/${ptp.caseId}?tab=ptp`,
         },
         tx
       );

@@ -33,7 +33,7 @@ export function MarketingFooter() {
           <div>
             <Logo inverse />
             <p className="mt-4 max-w-[30ch] text-[12.5px] leading-relaxed text-white/55">
-              Debt recovery software for banks and NBFCs. One case. One trail. Full visibility.
+              Debt recovery software for banks and NBFCs. Every case keeps one trail.
             </p>
             <Link
               href="/login?next=/dashboard"

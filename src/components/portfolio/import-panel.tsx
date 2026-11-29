@@ -207,7 +207,7 @@ export function ImportPanel({
             <h2 className="text-[17px] font-semibold tracking-tight">Import overdue accounts</h2>
             <p className="mt-1 max-w-xl text-[12px] leading-relaxed text-muted">
               CSV or XLSX. Map columns, validate every row and preview the result before committing. Re-importing
-              an existing account updates its case — it never creates a second one.
+              an existing account updates its case and never creates a second one.
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={downloadSample}>

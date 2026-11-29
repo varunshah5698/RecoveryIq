@@ -69,8 +69,8 @@ export default async function DigitalPage() {
     <div>
       <PageHeader
         eyebrow="Digital recovery centre"
-        title="Self-cure, without losing control."
-        description="Omnichannel campaigns for SMS, WhatsApp and email with consent, quiet hours and frequency caps enforced before every send. Provider behaviour is a clearly labelled sandbox."
+        title="Run digital recovery without breaking contact rules."
+        description="SMS, WhatsApp and email campaigns with consent, quiet hours and frequency caps enforced before every send. Provider behaviour is a clearly labelled sandbox."
         meta={
           <>
             <Pill tone="lime"><ShieldCheck className="h-3 w-3" /> Consent-aware</Pill>

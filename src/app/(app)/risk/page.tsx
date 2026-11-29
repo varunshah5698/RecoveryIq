@@ -90,9 +90,9 @@ export default async function RiskPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="AI risk intelligence centre"
-        title="Every score explains itself."
-        description="A configurable deterministic engine scores each case and stores factor contributions, rule version and timestamp. Read the book as a map, narrow it from any angle, then work the queue."
+        eyebrow="Risk intelligence centre"
+        title="Every score shows its factors."
+        description="A deterministic rule set scores each case and stores factor contributions, the rule version and a timestamp. Review the book by band, state or days past due, then work the queue."
         meta={
           <>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-2.5 py-1 font-mono text-[10px] text-muted">

@@ -186,7 +186,7 @@ export function PromisePanel() {
               <span className="font-semibold capitalize">{active.status.toLowerCase()}</span> · {formatNumber(active.count)} promises ·{" "}
               {compact(active.amount)} promised
               {active.status === "BROKEN" ? (
-                <span className="text-white/50"> — broken promises are routed to the queue automatically.</span>
+                <span className="text-white/50">. Broken promises are routed to the queue automatically.</span>
               ) : null}
             </>
           ) : (
@@ -214,8 +214,8 @@ export function WeekdayPanel() {
       id="weekday"
       className="xl:col-span-4"
       eyebrow="Timing"
-      title="Day-of-week rhythm"
-      description="Where verified payments actually land."
+      title="Payments by day of week"
+      description="Verified payments by weekday."
       action={
         <span className="inline-flex items-center gap-1 font-mono text-[8.5px] uppercase tracking-[0.05em] text-muted">
           <CalendarDays className="h-3 w-3" /> peak {peak?.day}
@@ -298,7 +298,7 @@ export function SentimentPanel() {
     <Panel
       id="sentiment"
       className="xl:col-span-4"
-      eyebrow="Voice of borrower"
+      eyebrow="Borrower sentiment"
       title="Sentiment mix"
       description="Rule-classified contact notes, not a model guess."
       action={

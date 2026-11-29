@@ -561,7 +561,7 @@ export function RiskWorkbench({
         <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-muted">Focus</span>
         {!hasFocus ? (
           <span className="text-[10.5px] text-muted">
-            All open cases — click a score bar, band chip, DPD column, or matrix cell to narrow the book.
+            All open cases. Click a score bar, band chip, DPD column or matrix cell to narrow the book.
           </span>
         ) : (
           <>
@@ -603,8 +603,8 @@ export function RiskWorkbench({
       <div className="grid gap-3 xl:grid-cols-3">
         <Card className="flex min-w-0 flex-col xl:col-span-3">
           <CardHeader
-            title="Risk terrain"
-            description="Every open case: delinquency across, outstanding up, bubble size is risk score, colour is band."
+            title="Risk distribution"
+            description="Each bubble is an open case. Days past due run across, outstanding runs up, bubble size is the risk score and colour is the risk band."
             action={
               <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-2.5 py-1 font-mono text-[9px] text-muted">
                 <Crosshair className="h-3 w-3" /> click a bubble to pin it
@@ -893,7 +893,7 @@ export function RiskWorkbench({
       <div className="grid gap-3 xl:grid-cols-3">
         <Card className="flex min-w-0 flex-col xl:col-span-2">
           <CardHeader
-            title="Active model"
+            title="Active rule set"
             description={engine.label ?? "No active rule version"}
             action={<Pill tone="lime">{engine.version ?? "—"}</Pill>}
           />
@@ -1349,7 +1349,7 @@ function Terrain({
         className="flex gap-2 outline-none"
         tabIndex={0}
         role="group"
-        aria-label="Risk terrain. Use the left and right arrow keys to step through cases in the current focus."
+        aria-label="Risk distribution. Use the left and right arrow keys to step through cases in the current focus."
         onKeyDown={(event) => {
           if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
           if (!focusList.length) return;
@@ -1519,7 +1519,7 @@ function Spotlight({ record, pinned }: { record: RiskCasePoint | null; pinned: b
   if (!record) {
     return (
       <div className="rounded-[14px] border border-dashed border-ink/15 px-4 py-5 text-center text-[10.5px] text-muted">
-        No case to inspect. Adjust the focus to bring cases back into the terrain.
+        No case to inspect. Adjust the focus to bring cases back into view.
       </div>
     );
   }

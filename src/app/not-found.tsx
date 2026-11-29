@@ -14,7 +14,7 @@ export default function NotFound() {
             <SearchX className="h-7 w-7" />
           </span>
           <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">404</p>
-          <h1 className="mt-2 text-[2rem] font-medium leading-tight">This page is not in the trail</h1>
+          <h1 className="mt-2 text-[2rem] font-medium leading-tight">This page does not exist</h1>
           <p className="mt-2 text-[13px] leading-relaxed text-muted">
             The page may have moved, or your role may not have access to this record. Case records are scoped by
             role and assignment.

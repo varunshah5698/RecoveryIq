@@ -93,8 +93,8 @@ export function VisitRhythmPanel({
   return (
     <Panel
       id="visits"
-      eyebrow="Field rhythm"
-      title="Visits, and whether we trust them."
+      eyebrow="Visit timing"
+      title="Visit verification by day"
       description="Every check-in in the last 35 days, coloured by volume. Click a day to filter the check-in stream."
       className={className}
       action={
@@ -298,7 +298,7 @@ export function VisitFeedPanel({
     <Panel
       id="stream"
       eyebrow="Check-in stream"
-      title="What the street is telling us."
+      title="Visit check-in stream"
       description="GPS-tagged visit outcomes, newest first. Every entry is already on the case trail."
       className={className}
       action={

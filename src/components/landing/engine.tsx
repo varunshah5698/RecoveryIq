@@ -20,7 +20,7 @@ const CHAPTERS = [
   {
     tag: "Scattered",
     title: "One case file per overdue account",
-    copy: "Every account arrives as a loose record — a name, a balance, a phone number, and no shared history.",
+    copy: "Every account arrives as a loose record: a name, a balance, a phone number and no shared history.",
   },
   {
     tag: "Intake",
@@ -39,18 +39,18 @@ const CHAPTERS = [
   },
   {
     tag: "Routed",
-    title: "Field above 55. Digital below.",
-    copy: "The book splits into two lanes. Both read and write the same case — nothing forks into a parallel file.",
+    title: "Routing splits at 55.",
+    copy: "The book splits into two lanes. Both read and write the same case, so nothing forks into a parallel file.",
   },
   {
     tag: "Verified",
-    title: "Closed on a verified payment",
+    title: "A case closes on a verified payment",
     copy: "A field visit or a payment link both end the same way: a verified transaction against the case.",
   },
   {
     tag: "Portfolio",
-    title: "One case. One trail. Full visibility.",
-    copy: "Pull back and the whole book is visible — 145 accounts, every one with a state, an owner and a next step.",
+    title: "Every case keeps one trail",
+    copy: "Pull back and the whole book is visible: 145 accounts, each with a state, an owner and a next step.",
   },
 ];
 

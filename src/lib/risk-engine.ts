@@ -175,6 +175,6 @@ export function recommendChannel(
   }
   return {
     channel: "DIGITAL",
-    reason: `${risk.category === "MEDIUM" ? "Medium" : "Low"} risk with valid consent and contactability ${context.contactability}/100 — eligible for digital self-cure.`,
+    reason: `${risk.category === "MEDIUM" ? "Medium" : "Low"} risk with valid consent and contactability ${context.contactability}/100, eligible for digital self-cure.`,
   };
 }

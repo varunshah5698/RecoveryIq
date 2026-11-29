@@ -282,7 +282,7 @@ export async function assignCase(
           title: changedAgent ? "Case assigned to you" : "Case allocation updated",
           body: `${record.caseCode} · ${record.borrower.name} · ${record.riskCategory} risk`,
           kind: "ASSIGNMENT",
-          href: `/portfolio/${record.id}`,
+          href: `/portfolio/${record.id}?tab=assignments`,
         },
         tx
       );
@@ -574,7 +574,7 @@ export async function escalateCase(
         title: "Case escalated",
         body: `${record.caseCode} · ${record.borrower.name}: ${input.reason}`,
         kind: "ESCALATION",
-        href: `/portfolio/${record.id}`,
+        href: `/portfolio/${record.id}?tab=disputes`,
       },
       tx
     );
@@ -725,7 +725,7 @@ export async function updatePtpStatus(
           title: "Promise to pay broken",
           body: `${record.caseCode} · ${record.borrower.name} missed a promise of ₹${ptp.amount.toLocaleString("en-IN")}.`,
           kind: "PTP_BROKEN",
-          href: `/portfolio/${ptp.caseId}`,
+          href: `/portfolio/${ptp.caseId}?tab=ptp`,
         },
         tx
       );

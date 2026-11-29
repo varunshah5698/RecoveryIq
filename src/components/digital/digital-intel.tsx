@@ -498,7 +498,7 @@ export function DigitalIntelligence({
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <p className="font-mono text-[8.5px] uppercase tracking-[0.14em] text-muted">Message events</p>
-              <h3 className="mt-1 text-[13px] font-semibold">Delivery rhythm</h3>
+              <h3 className="mt-1 text-[13px] font-semibold">Delivery by day</h3>
             </div>
             <div className="flex items-center gap-2">
               {pinned ? (

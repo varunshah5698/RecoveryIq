@@ -398,7 +398,7 @@ export default async function FieldPage() {
     <div>
       <PageHeader
         eyebrow="Field operations · live force"
-        title="The right case, in the right hands."
+        title="Every field case has an owner."
         description="Territory-aware allocation, workload balancing and GPS-verified visits. Every assignment and check-in writes to the shared case trail."
         meta={
           <>

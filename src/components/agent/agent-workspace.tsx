@@ -775,12 +775,12 @@ export function AgentWorkspace({
           <div className="min-w-0">
             <div className="flex flex-wrap items-end justify-between gap-2.5">
               <div className="min-w-0">
-                <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">01 — Route plan</p>
+                <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">01 · Route plan</p>
                 <h2 className="mt-1 text-[21px] font-medium tracking-[-0.035em] sm:text-[23px]">
                   Today&apos;s prioritised worklist
                 </h2>
                 <p className="mt-1 max-w-[52ch] text-[11px] leading-relaxed text-muted">
-                  Risk first, then the nearest commitment. Open a case for its field brief.
+                  Sorted by risk, then by the nearest promise date. Open a case for its field brief.
                 </p>
               </div>
               <div className="flex items-center gap-1.5">
@@ -883,7 +883,7 @@ export function AgentWorkspace({
                   </span>
                   <p className="mt-3 text-[13px] font-semibold">No cases in this view</p>
                   <p className="mt-1 text-[11px] text-muted">
-                    {query ? `Nothing matches “${query}”.` : "Nothing sits in this risk band right now."}
+                    {query ? `Nothing matches "${query}".` : "Nothing sits in this risk band right now."}
                   </p>
                   <Button
                     size="sm"

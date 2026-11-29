@@ -17,11 +17,11 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "RecoverIQ — Recovery Intelligence. Reimagined.",
+    default: "RecoverIQ | Recovery intelligence for lenders",
     template: "%s · RecoverIQ",
   },
   description:
-    "AI-powered debt collection and recovery intelligence for banks and NBFCs. One case. One trail. Full visibility.",
+    "Debt recovery and collection intelligence for banks and NBFCs. Every case keeps one trail.",
   applicationName: "RecoverIQ",
   manifest: "/manifest.webmanifest",
   icons: {

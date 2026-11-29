@@ -492,7 +492,7 @@ export async function commitImport(jobId: string, user: SessionUser) {
             title: "New case assigned",
             body: `${caseCode} · ${borrower.name} · ${risk.category} risk`,
             kind: "ASSIGNMENT",
-            href: `/portfolio/${overdueCase.id}`,
+            href: `/portfolio/${overdueCase.id}?tab=assignments`,
           },
         });
       }

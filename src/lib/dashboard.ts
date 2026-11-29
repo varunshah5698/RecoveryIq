@@ -306,7 +306,7 @@ export async function getDashboardData(user: SessionUser, periodKey?: string) {
       title: payment.case.caseCode,
       detail: `${payment.case.borrower.name} · ₹${Math.round(payment.amount).toLocaleString("en-IN")} verified`,
       at: new Date(payment.verifiedAt!),
-      href: `/portfolio/${payment.caseId}`,
+      href: `/portfolio/${payment.caseId}?tab=payments`,
       tone: "lime",
     });
   }
@@ -317,7 +317,7 @@ export async function getDashboardData(user: SessionUser, periodKey?: string) {
       title: c.caseCode,
       detail: `${c.borrower.name} · risk ${Math.round(c.riskScore)} · ${c.channel === "FIELD" ? "field" : "digital"}`,
       at: c.lastActivityAt,
-      href: `/portfolio/${c.id}`,
+      href: `/portfolio/${c.id}?tab=risk`,
       tone: "coral",
     });
   }
@@ -328,7 +328,7 @@ export async function getDashboardData(user: SessionUser, periodKey?: string) {
       title: ptp.case.caseCode,
       detail: `${ptp.case.borrower.name} missed a promise of ₹${Math.round(ptp.amount).toLocaleString("en-IN")}`,
       at: ptp.brokenAt!,
-      href: `/portfolio/${ptp.caseId}`,
+      href: `/portfolio/${ptp.caseId}?tab=ptp`,
       tone: "amber",
     });
   }
@@ -350,7 +350,7 @@ export async function getDashboardData(user: SessionUser, periodKey?: string) {
       title: dispute.case.caseCode,
       detail: `${dispute.category.replaceAll("_", " ").toLowerCase()} · ${dispute.status.toLowerCase()}`,
       at: dispute.raisedAt,
-      href: `/portfolio/${dispute.caseId}`,
+      href: `/portfolio/${dispute.caseId}?tab=disputes`,
       tone: "coral",
     });
   }

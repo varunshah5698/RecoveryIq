@@ -137,7 +137,7 @@ export async function syncAgentQueue(items: QueueItem[], user: SessionUser) {
           idempotencyKey: item.idempotencyKey,
           type: "visit",
           status: result.duplicate ? "duplicate" : "ok",
-          message: result.duplicate ? "Visit already recorded — duplicate ignored." : "Visit synced.",
+          message: result.duplicate ? "Visit already recorded. Duplicate ignored." : "Visit synced.",
         });
         continue;
       }
@@ -167,7 +167,7 @@ export async function syncAgentQueue(items: QueueItem[], user: SessionUser) {
           idempotencyKey: item.idempotencyKey,
           type: "note",
           status: result.duplicate ? "duplicate" : "ok",
-          message: result.duplicate ? "Note already synced — duplicate ignored." : "Note synced.",
+          message: result.duplicate ? "Note already synced. Duplicate ignored." : "Note synced.",
         });
         continue;
       }

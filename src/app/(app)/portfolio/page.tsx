@@ -86,10 +86,10 @@ export default async function PortfolioPage({
               id="portfolio-title"
               className="mt-2 max-w-[22ch] text-[clamp(1.6rem,2.9vw,2.15rem)] font-medium leading-[1.04]"
             >
-              Every account. <span className="text-lime">One shared case.</span>
+              Every account shares <span className="text-lime">one case record.</span>
             </h1>
             <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-white/55">
-              Search, filter and work the portfolio from a single case record — validated imports, explainable risk,
+              Search, filter and work the portfolio from a single case record: validated imports, explainable risk,
               clear ownership and an append-only audit trail.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">

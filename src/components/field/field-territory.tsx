@@ -59,7 +59,7 @@ export function TerritoryPanel({
     <Panel
       id="territory"
       eyebrow="Live territory"
-      title="Where the field force is standing."
+      title="Field coverage by city"
       description="Open field cases by borrower city. Shade follows the selected metric; marker colour flags high-risk presence."
       className={className}
       action={

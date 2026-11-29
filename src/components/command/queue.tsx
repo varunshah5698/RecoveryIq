@@ -1,5 +1,7 @@
 "use client";
 
+import { useCommandMenu } from "@/components/app/command-menu";
+
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -212,6 +214,7 @@ export function QueuePanel() {
 
 export function WatchlistPanel() {
   const board = useBoard();
+  const { openMenu } = useCommandMenu();
   const cases = board.watchedCases;
   const exposure = cases.reduce((sum, record) => sum + record.outstanding, 0);
 
@@ -225,7 +228,7 @@ export function WatchlistPanel() {
       action={
         <button
           type="button"
-          onClick={() => board.setPaletteOpen(true)}
+          onClick={openMenu}
           className="rounded-full border border-ink/12 px-2 py-1 font-mono text-[8.5px] uppercase tracking-[0.05em] text-muted hover:border-ink/30 hover:text-ink"
         >
           + add

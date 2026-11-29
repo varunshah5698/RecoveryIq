@@ -55,7 +55,7 @@ export function ForgotForm() {
           </p>
           {demoUrl ? (
             <div className="mt-5 rounded-2xl border border-amber/40 bg-[#FCF5E2] p-4">
-              <p className="text-[11px] font-semibold text-[#7A5C0E]">Demo mode — no email provider connected</p>
+              <p className="text-[11px] font-semibold text-[#7A5C0E]">No email provider is connected in this demo</p>
               <p className="mt-1 text-[11.5px] leading-relaxed text-[#7A5C0E]/80">
                 Use this generated link to continue the reset flow.
               </p>

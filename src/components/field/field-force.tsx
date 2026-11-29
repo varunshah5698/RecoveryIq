@@ -108,8 +108,8 @@ export function ReadinessPanel({
     <Panel
       id="readiness"
       eyebrow="Deployment"
-      title="Force readiness, at a glance."
-      description="On-duty coverage and where the load is actually sitting."
+      title="Force readiness"
+      description="On-duty coverage and current workload."
       dark
       className={className}
       footnote="Distance on the strip = workload against capacity. An agent beyond 100% is over-allocated."
@@ -251,7 +251,7 @@ export function RosterPanel({
     <Panel
       id="force"
       eyebrow="Field force"
-      title="The people actually on the street."
+      title="Field agent roster"
       description={
         city
           ? `Agents with territory in ${city}. Click a card to inspect; open the profile for the full case book.`

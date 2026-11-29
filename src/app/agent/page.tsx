@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { branchScope } from "@/lib/rbac";
-import { can, OPEN_CASE_STATUSES, type Role } from "@/lib/constants";
+import { OPEN_CASE_STATUSES, type Role } from "@/lib/constants";
 import { AgentWorkspace } from "@/components/agent/agent-workspace";
-import { APP_NAV } from "@/components/app/nav-items";
 import { CommandMenuProvider } from "@/components/app/command-menu";
 
 export const metadata: Metadata = {
@@ -15,11 +14,6 @@ export const metadata: Metadata = {
 export default async function AgentPage() {
   const user = await requireUser("/agent");
   const role = user.role as Role;
-  const modules = APP_NAV.flatMap((group) =>
-    group.items
-      .filter((item) => !item.permission || can(role, item.permission))
-      .map((item) => ({ href: item.href, label: item.label, hint: group.section, icon: item.icon }))
-  );
 
   const agent =
     user.role === "AGENT" && user.agentId
@@ -62,7 +56,7 @@ export default async function AgentPage() {
 
   return (
     <main id="main">
-      <CommandMenuProvider role={role} modules={modules}>
+      <CommandMenuProvider role={role}>
       <AgentWorkspace
         agent={{
           id: agent.id,

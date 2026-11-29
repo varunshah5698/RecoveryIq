@@ -560,7 +560,7 @@ export function SentimentWorkbench({
                 {formatNumber(Math.abs(net))}
               </p>
               <div className="pb-1">
-                <p className="text-[11px] font-medium text-white/80">net voices</p>
+                <p className="text-[11px] font-medium text-white/80">net statements</p>
                 <p className="font-mono text-[9px] text-white/40">
                   {formatNumber(countsFull.POSITIVE)} positive − {formatNumber(countsFull.NEGATIVE)} negative
                 </p>
@@ -617,7 +617,7 @@ export function SentimentWorkbench({
           <div className="flex min-w-0 flex-col justify-center border-t border-white/10 pt-4 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
             <div className="flex items-center justify-between gap-2">
               <p className="inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-white/45">
-                <Waves className="h-3 w-3" /> Voiceprint
+                <Waves className="h-3 w-3" /> Statement mix
               </p>
               <p className="font-mono text-[9px] tabular-nums text-white/45">
                 {formatNumber(representativeCities)} representative city sample{representativeCities === 1 ? "" : "s"}
@@ -664,7 +664,7 @@ export function SentimentWorkbench({
         <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-muted">Focus</span>
         {!hasFocus ? (
           <span className="text-[10.5px] text-muted">
-            All {formatNumber(total)} voices — click a sentiment, a week, a city, a reason, or a dot to narrow the story.
+            All {formatNumber(total)} statements. Click a sentiment, a week, a city, a reason or a dot to narrow the view.
           </span>
         ) : (
           <>
@@ -678,7 +678,7 @@ export function SentimentWorkbench({
         )}
         <span className="ml-auto flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] tabular-nums text-muted">
           <span>
-            {formatNumber(focus.length)} of {formatNumber(total)} voices
+            {formatNumber(focus.length)} of {formatNumber(total)} statements
           </span>
           <span className="h-3 w-px bg-ink/10" aria-hidden />
           <span className={focusNet > 0 ? "text-sage" : focusNet < 0 ? "text-coral" : ""}>
@@ -700,12 +700,12 @@ export function SentimentWorkbench({
       </div>
 
       {/* -------------------------------------------------------------- section 1 */}
-      <SectionLabel index="01" label="The shape of feeling" note={`${formatNumber(focus.length)} voices in focus`} />
+      <SectionLabel index="01" label="Sentiment by state" note={`${formatNumber(focus.length)} statements in focus`} />
 
       <div className="grid gap-3 xl:grid-cols-3">
         <Card className="flex min-w-0 flex-col xl:col-span-2">
           <CardHeader
-            title="Where the feeling lives"
+            title="Sentiment map"
             description="State fill = selected measure; markers = sample size. Click to focus."
             action={
               <Segmented
@@ -769,11 +769,11 @@ export function SentimentWorkbench({
               <div className="mt-2">
                 {city !== "ALL" && !geoCity ? (
                   <p className="rounded-[10px] border border-dashed border-ink/15 px-3 py-6 text-center text-[10px] leading-relaxed text-muted">
-                    No voices in {city} under the current focus. Clear a filter to bring the city back.
+                    No statements in {city} under the current focus. Clear a filter to bring the city back.
                   </p>
                 ) : stateName !== "ALL" && !geoState && !geoCity ? (
                   <p className="rounded-[10px] border border-dashed border-ink/15 px-3 py-6 text-center text-[10px] leading-relaxed text-muted">
-                    No voices in {stateName} under the current focus. Clear a filter to bring the state back.
+                    No statements in {stateName} under the current focus. Clear a filter to bring the state back.
                   </p>
                 ) : (
                   <GeoDetail
@@ -825,7 +825,7 @@ export function SentimentWorkbench({
 
         <Card className="flex min-w-0 flex-col self-start xl:col-span-2">
           <CardHeader
-            title="The emotional weather"
+            title="Sentiment by week"
             description="Weekly volume and classification mix. Click a week to focus the page."
             action={
               <Segmented
@@ -849,14 +849,14 @@ export function SentimentWorkbench({
                 value: mostNegativeWeek ? mostNegativeWeek.short : "—",
                 note: mostNegativeWeek
                   ? `${formatPercent(share(mostNegativeWeek.counts.NEGATIVE, mostNegativeWeek.total), 0)} negative`
-                  : "no voices",
+                  : "no statements",
               },
               {
                 label: "Most positive",
                 value: mostPositiveWeek ? mostPositiveWeek.short : "—",
                 note: mostPositiveWeek
                   ? `${formatPercent(share(mostPositiveWeek.counts.POSITIVE, mostPositiveWeek.total), 0)} positive`
-                  : "no voices",
+                  : "no statements",
               },
               {
                 label: "Unknown share",
@@ -881,15 +881,15 @@ export function SentimentWorkbench({
               ))}
             </div>
             <span className="font-mono text-[8.5px] text-muted">
-              {weekPeak ? `peak · ${weekPeak.label} · ${weekPeak.total} voices` : "no weekly voices"}
+              {weekPeak ? `peak · ${weekPeak.label} · ${weekPeak.total} statements` : "no weekly statements"}
             </span>
           </div>
         </Card>
 
         <Card className="flex min-w-0 flex-col">
           <CardHeader
-            title="What is shaping the signal"
-            description="Classified reasons behind these voices."
+            title="Reasons behind the sentiment"
+            description="Classified reasons behind these statements."
             action={<span className="font-mono text-[9.5px] text-muted">click to focus</span>}
           />
           <div className="flex flex-1 flex-col p-4 pt-2">
@@ -960,11 +960,11 @@ export function SentimentWorkbench({
       </div>
 
       {/* -------------------------------------------------------------- section 2 */}
-      <SectionLabel index="02" label="How much to trust it" note={`${formatNumber(focus.length)} voices in focus`} />
+      <SectionLabel index="02" label="Sample confidence" note={`${formatNumber(focus.length)} statements in focus`} />
       <div className="grid gap-3 xl:grid-cols-3">
         <Card className="flex min-w-0 flex-col self-start xl:col-span-2">
           <CardHeader
-            title="How sure is the signal?"
+            title="Confidence by observation"
             description="Every observation by classifier confidence. Hover a dot to read the original words."
             action={<span className="font-mono text-[9.5px] tabular-nums text-muted">avg {formatPercent(focusConfidence * 100, 0)}</span>}
           />
@@ -986,7 +986,7 @@ export function SentimentWorkbench({
 
         <Card className="flex min-w-0 flex-col">
           <CardHeader
-            title="Can a city be trusted?"
+            title="City sample size"
             description="Negative share vs sample size. 25+ is representative."
           />
           <div className="flex-1 p-4 pt-2">
@@ -999,7 +999,7 @@ export function SentimentWorkbench({
           </div>
           <p className="border-t border-ink/10 px-4 py-2.5 font-mono text-[9px] leading-relaxed text-muted">
             {cityStats.filter((place) => place.representative).length} of {cityStats.length} cities cross 25
-            observations. A small, negative sample is a prompt to look closer — not a verdict on a city.
+            observations. A small, negative sample is a reason to look closer, not a verdict on a city.
           </p>
         </Card>
       </div>
@@ -1037,13 +1037,13 @@ export function SentimentWorkbench({
       </div>
 
       {/* ----------------------------------------------------------------- record */}
-      <SectionLabel index="03" label="Hear the record" note={`${formatNumber(focus.length)} of ${formatNumber(total)} voices`} />
+      <SectionLabel index="03" label="Statements" note={`${formatNumber(focus.length)} of ${formatNumber(total)} statements`} />
       <div className="grid gap-3 xl:grid-cols-[1.22fr_0.78fr]">
         <div className="min-w-0">
           <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
             <div>
               <h2 className="text-[15px] font-semibold tracking-tight">Observation log</h2>
-              <p className="text-[11px] text-muted">Original statements, sources and confidence — never rewritten.</p>
+              <p className="text-[11px] text-muted">Original statements, sources and confidence, never rewritten.</p>
             </div>
             <Pill tone="mist">{formatNumber(focus.length)} records</Pill>
           </div>
@@ -1053,7 +1053,7 @@ export function SentimentWorkbench({
         <div className="flex min-w-0 flex-col gap-3">
           <NoteCapture cases={cases} />
           <Card className="flex flex-col">
-            <CardHeader title="Classification method" description="Transparent by design" />
+            <CardHeader title="Classification method" description="How labels are assigned" />
             <div className="space-y-2.5 p-4 pt-2 text-[10px] leading-relaxed text-muted">
               <p>
                 Statements are matched against explicit language patterns for hardship, job loss, medical expense,
@@ -1172,7 +1172,7 @@ function Voiceprint({ points, label }: { points: SentimentPoint[]; label: Sentim
         ))}
       </div>
       <p className="sr-only">
-        Voiceprint of {points.length} observations. {SENTIMENT_LABELS.map((entry) => `${countOf(points, entry)} ${entry.toLowerCase()}`).join(", ")}.
+        Distribution of {points.length} observations. {SENTIMENT_LABELS.map((entry) => `${countOf(points, entry)} ${entry.toLowerCase()}`).join(", ")}.
       </p>
     </div>
   );
@@ -1220,7 +1220,7 @@ function VoiceSpotlight({
             )}
           </div>
           <p className="mt-1.5 max-w-4xl break-words text-[clamp(1.05rem,1.7vw,1.38rem)] font-medium leading-snug tracking-[-0.02em]">
-            {record.statement ? `“${record.statement}”` : "No statement text was stored for this observation."}
+            {record.statement ? `"${record.statement}"` : "No statement text was stored for this observation."}
           </p>
           <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[9.5px] text-muted">
             <SentimentBadge label={record.label} />
@@ -1371,7 +1371,7 @@ function GeoDetail({
         <p className="mt-2 text-[8.5px] leading-relaxed text-muted">
           {city.representative
             ? "Enough observations to read directionally at city level."
-            : "Directional only — not representative of the city or state."}
+            : "Directional only, not representative of the city or state."}
         </p>
       </div>
     );
@@ -1460,7 +1460,7 @@ function GeoDetail({
       </div>
       {topCities.length === 0 ? (
         <p className="rounded-[10px] border border-dashed border-ink/15 px-3 py-4 text-center text-[10px] text-muted">
-          No city voices in this focus.
+          No city statements in this focus.
         </p>
       ) : null}
       <p className="mt-2 font-mono text-[8.5px] leading-relaxed text-muted">
@@ -1547,7 +1547,7 @@ function MixCard({
                 {active ? activeCount : total}
               </span>
               <span className="mt-1 font-mono text-[8.5px] uppercase tracking-[0.08em] text-muted">
-                {active ? active.toLowerCase() : "voices"}
+                {active ? active.toLowerCase() : "statements"}
               </span>
               <span className="mt-0.5 font-mono text-[8.5px] tabular-nums text-muted/80">
                 {active ? formatPercent(share(activeCount, total), 0) : "in this view"}
@@ -1668,7 +1668,7 @@ function MixCard({
                       height: `${Math.max(count ? 4 : 1, Math.round((count / maxBucket) * 100))}%`,
                       background: index === 4 ? CHART_COLORS.limeDeep : `rgba(25,26,35,${0.24 + index * 0.12})`,
                     }}
-                    title={`${count} voices at ${index * 20}–${index * 20 + 20}% confidence`}
+                    title={`${count} statements at ${index * 20}–${index * 20 + 20}% confidence`}
                   />
                 </div>
               );
@@ -1735,7 +1735,7 @@ function WeekStream({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-mono text-[9px] tabular-nums text-muted">
           {readout
-            ? `${readout.short} · ${readout.total} voices · ${formatPercent(share(readout.counts.NEGATIVE, readout.total), 0)} negative · ${formatPercent(share(readout.counts.POSITIVE, readout.total), 0)} positive`
+            ? `${readout.short} · ${readout.total} statements · ${formatPercent(share(readout.counts.NEGATIVE, readout.total), 0)} negative · ${formatPercent(share(readout.counts.POSITIVE, readout.total), 0)} positive`
             : "hover a week for the split"}
         </p>
         <span className="font-mono text-[8.5px] text-muted">
@@ -1828,7 +1828,7 @@ function WeekStream({
                 onMouseLeave={() => setHover(null)}
                 onClick={() => onSelect(entry.key)}
               >
-                <title>{`${entry.label}: ${entry.total} voices`}</title>
+                <title>{`${entry.label}: ${entry.total} statements`}</title>
               </rect>
             );
           })}
@@ -1910,7 +1910,7 @@ function ConfidenceLanes({
       className="min-w-0 outline-none"
       tabIndex={0}
       role="group"
-      aria-label="Confidence by sentiment. Use left and right arrows to step through voices."
+      aria-label="Confidence by sentiment. Use left and right arrows to step through statements."
       onKeyDown={(event) => {
         if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
         if (!ordered.length) return;
@@ -2033,7 +2033,7 @@ function ConfidenceLanes({
         {active ? (
           <div className="min-w-0 flex-1">
             <p className="line-clamp-2 text-[10px] leading-relaxed text-ink/80">
-              “{active.statement ?? "No statement text stored."}”
+              "{active.statement ?? "No statement text stored."}"
             </p>
             <p className="mt-1 font-mono text-[8px] text-muted">
               {active.label.toLowerCase()} · {confidencePercent(active.confidence)}% · {active.city} ·{" "}

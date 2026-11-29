@@ -299,7 +299,7 @@ export function PortalGate({ active }: { active: Portal }) {
               <p className="font-mono text-[8px] uppercase leading-none tracking-[0.16em] text-muted">
                 Collections
               </p>
-              <p className="mt-1 text-[12.5px] font-semibold leading-none">Admin console</p>
+              <p className="mt-1 text-[12.5px] font-semibold leading-none">Staff console</p>
               <span
                 aria-hidden
                 className={cn(

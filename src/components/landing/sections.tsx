@@ -242,7 +242,7 @@ export function TrailHandoff() {
 
       <div className="relative mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-6 py-4 lg:px-10">
         <p className="font-mono text-[9.5px] uppercase leading-none tracking-[0.16em] text-white/35">
-          The trail is a demo — everything below is a screen in it
+          This trail is a demo. Every screen below is part of it
         </p>
         <p className="font-mono text-[9.5px] uppercase leading-none tracking-[0.16em] text-white/25">
           Scroll to continue
@@ -416,7 +416,7 @@ export function ModulesSection() {
               inverse
               index="02"
               label="Platform"
-              lines={["Seven modules,", "one case record"]}
+              lines={["Seven modules on", "one case record"]}
               description="Plus the executive command centre. Every figure on every screen is computed from the same rows, so a visit, a reminder and a receipt never disagree."
               meta="Each module opens in the demo"
             />
@@ -544,8 +544,8 @@ function ThresholdStrip() {
         />
       </div>
       <div className="mt-3 flex items-baseline justify-between gap-4 font-mono text-[9px] leading-relaxed text-muted">
-        <span className="text-ink/70">62 lands above the line → field</span>
-        <span>below 55 → digital</span>
+        <span className="text-ink/70">62 lands above the line and goes to field</span>
+        <span>Below 55 goes to digital</span>
       </div>
     </div>
   );
@@ -802,7 +802,7 @@ export function SecuritySection() {
             index="04"
             label="Security"
             lines={["Recovery data", "is sensitive"]}
-            description="Role-aware access, masked identifiers and an immutable trail are part of the data model, not an edge layer added later."
+            description="The data model enforces role-aware access, masked identifiers and an append-only audit trail. These controls are not added only in the interface."
             meta="Least privilege, enforced at the API"
           />
         </Reveal>

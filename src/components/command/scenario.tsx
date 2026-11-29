@@ -65,9 +65,9 @@ export function ScenarioPanel() {
             type="button"
             onClick={() =>
               board.addNote(
-                `Scenario logged — coverage ${scenario.coverage}%, keep ${scenario.keep}%, ticket ${compact(
+                `Scenario logged. Coverage ${scenario.coverage}%, keep ${scenario.keep}%, ticket ${compact(
                   scenario.avg
-                )}, field uplift ${scenario.uplift}% → projected ${compact(model.projected)}.`
+                )}, field uplift ${scenario.uplift}%, projected ${compact(model.projected)}.`
               )
             }
             className="inline-flex items-center gap-1 rounded-full border border-ink bg-ink px-2 py-1 font-mono text-[8.5px] uppercase tracking-[0.05em] text-lime"

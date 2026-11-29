@@ -382,7 +382,7 @@ export function CaseActions({
             </Field>
           </div>
           <p className="rounded-xl bg-mist px-3 py-2 text-[10.5px] leading-relaxed text-muted">
-            The case is not marked paid until a signed gateway confirmation is verified. Sandbox only — no real money moves.
+            The case is not marked paid until a signed gateway confirmation is verified. Sandbox only. No real money moves.
           </p>
           {paymentLink ? (
             <div className="rounded-2xl border border-lime-deep/40 bg-lime/25 p-3">

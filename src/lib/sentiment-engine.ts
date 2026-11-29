@@ -213,7 +213,7 @@ export function aggregateSentiment(
       representative,
       caveat: representative
         ? `${total} observations in this sample.`
-        : `Small sample (${total} observations) — directional only, not representative.`,
+        : `Small sample (${total} observations), directional only, not representative.`,
     });
   }
 
