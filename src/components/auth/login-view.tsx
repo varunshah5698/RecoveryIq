@@ -36,6 +36,34 @@ const DEMO_ACCOUNTS = [
 
 const DEMO_BORROWER = { email: "borrower@recoveriq.demo", password: "Demo@1234" };
 
+// Only ever bounce back to an in-app, known-prefix path. `?next=` is attacker
+// controllable, so reject protocol-relative (`//host`), backslash tricks and
+// anything that is not one of our own app sections.
+const NEXT_PREFIXES = [
+  "/dashboard",
+  "/portfolio",
+  "/risk",
+  "/field",
+  "/agent",
+  "/digital",
+  "/payments",
+  "/sentiment",
+  "/compliance",
+  "/notifications",
+  "/audit",
+  "/applications",
+  "/borrower",
+];
+
+function safeNextPath(value: string | undefined): string | null {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return null;
+  if (value.includes("\\") || /[\u0000-\u001f]/.test(value)) return null;
+  const pathname = value.split("?")[0].split("#")[0];
+  return NEXT_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
+    ? value
+    : null;
+}
+
 type Portal = "STAFF" | "BORROWER";
 type BorrowerMode = "SIGN_IN" | "APPLY";
 
@@ -172,9 +200,7 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
       const target =
         portal === "BORROWER"
           ? "/borrower"
-          : nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")
-            ? nextPath
-            : payload.data.redirect;
+          : safeNextPath(nextPath) ?? payload.data.redirect;
       router.replace(target);
       router.refresh();
     } catch {

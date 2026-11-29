@@ -25,7 +25,9 @@ function toSessionUser(user: NonNullable<Awaited<ReturnType<typeof findUserByEma
     region: user.branch?.region ?? null,
     agentId: user.agent?.id ?? null,
     agentName: user.agent?.name ?? null,
-    borrowerId: user.borrowerProfile?.id ?? user.borrowerId,
+    // `borrowerId` is the owning user's column; `borrowerProfile` is the
+    // reverse relation. Prefer the own column, fall back to the relation.
+    borrowerId: user.borrowerId ?? user.borrowerProfile?.id ?? null,
   };
 }
 

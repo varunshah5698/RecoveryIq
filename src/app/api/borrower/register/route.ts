@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { createSessionToken, hashPassword } from "@/lib/auth";
-import { SESSION_COOKIE, REMEMBER_DAYS } from "@/lib/session";
+import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/session";
 import { ApiError } from "@/lib/errors";
 import { assertSameOrigin, fail, parseBody, rateLimit, requestMeta } from "@/lib/api";
 import { recordAudit } from "@/lib/audit";
@@ -90,13 +90,7 @@ export async function POST(request: Request) {
       ok: true,
       data: { role: user.role, name: user.name, redirect: "/borrower" },
     });
-    response.cookies.set(SESSION_COOKIE, token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: REMEMBER_DAYS * 24 * 60 * 60,
-    });
+    response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(false));
     return response;
   } catch (error) {
     return fail(error);

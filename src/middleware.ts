@@ -1,6 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/session";
 
+// Keep middleware edge-safe: `jose` is WebCrypto based, so do not import
+// node-only modules here. Runtime is pinned to nodejs because AUTH_SECRET is
+// read from the process environment at request time.
+export const runtime = "nodejs";
+
 const PROTECTED_PREFIXES = [
   "/dashboard",
   "/portfolio",
@@ -48,10 +53,13 @@ export async function middleware(request: NextRequest) {
       (route) => pathname === route.prefix || pathname.startsWith(`${route.prefix}/`)
     );
     if (restricted && !restricted.roles.includes(session.role)) {
+      // Never redirect a role into a page that also blocks it: a BORROWER
+      // hitting /borrower would be redirected onto itself forever.
+      const canFallback = session.role !== "BORROWER";
       const url = request.nextUrl.clone();
-      url.pathname = session.role === "BORROWER" ? "/borrower" : "/dashboard";
+      url.pathname = canFallback ? "/dashboard" : "/login";
       url.search = "";
-      url.searchParams.set("denied", restricted.prefix.replace("/", ""));
+      if (canFallback) url.searchParams.set("denied", restricted.prefix.replace("/", ""));
       return NextResponse.redirect(url);
     }
   }

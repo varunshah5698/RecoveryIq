@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { convexClient, authBridgeKey, api } from "@/lib/convex";
-import { SESSION_COOKIE, verifySession } from "@/lib/session";
-import { fail, requestMeta } from "@/lib/api";
+import { SESSION_COOKIE, sessionCookieOptions, verifySession } from "@/lib/session";
+import { assertSameOrigin, fail, requestMeta } from "@/lib/api";
 
 export async function POST() {
   try {
+    await assertSameOrigin();
     const store = await cookies();
     const token = store.get(SESSION_COOKIE)?.value;
     const payload = token ? await verifySession(token) : null;
@@ -21,7 +22,9 @@ export async function POST() {
         .catch(() => null);
     }
     const response = NextResponse.json({ ok: true });
-    response.cookies.set(SESSION_COOKIE, "", { httpOnly: true, path: "/", maxAge: 0, sameSite: "lax" });
+    // Clearing must repeat the attributes used when setting (secure included),
+    // otherwise browsers can keep the original cookie alive.
+    response.cookies.set(SESSION_COOKIE, "", { ...sessionCookieOptions(), maxAge: 0, expires: new Date(0) });
     return response;
   } catch (error) {
     return fail(error);
