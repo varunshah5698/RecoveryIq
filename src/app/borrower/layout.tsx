@@ -10,10 +10,10 @@ export default async function BorrowerLayout({ children }: { children: React.Rea
   const unread = await db.notification.count({ where: { userId: user.id, read: false } });
 
   return (
-    <div className="min-h-[100dvh] bg-mist">
+    <div className="flex min-h-[100dvh] flex-col bg-mist">
       <BorrowerTopBar name={user.name} email={user.email} unread={unread} />
       <BorrowerNav />
-      <main id="main">{children}</main>
+      <main id="main" className="flex-1">{children}</main>
       <footer className="border-t border-ink/10 px-4 py-4 text-center text-[9.5px] leading-relaxed text-muted">
         RecoverIQ borrower portal. Demo workspace with synthetic data. Repayments run in Razorpay test mode.
       </footer>
