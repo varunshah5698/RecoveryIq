@@ -11,12 +11,17 @@ export function LogoMark({ className, size = 36 }: { className?: string; size?: 
       className={cn("shrink-0", className)}
       aria-hidden
     >
-      <rect width="40" height="40" rx="12" fill="#191A23" />
+      <rect width="40" height="40" rx="11.5" fill="#191A23" />
+      <rect x="10.5" y="10.5" width="4.3" height="19" rx="2.15" fill="#B9FF66" />
       <path
-        d="M11 27.5V12.5h9.2c4.1 0 6.8 2.4 6.8 6.1 0 3-1.8 5.2-4.7 5.9l5 3h-5.6l-4.3-2.8h-2v2.8H11Zm4.4-6.6h4.3c1.8 0 2.9-1 2.9-2.5s-1.1-2.4-2.9-2.4h-4.3v4.9Z"
-        fill="#B9FF66"
+        d="M14.8 11.6h5.8c4 0 6.3 2.3 6.3 5.2 0 2.8-1.8 4.8-4.8 5.2"
+        fill="none"
+        stroke="#B9FF66"
+        strokeWidth="4"
+        strokeLinecap="round"
       />
-      <circle cx="29.5" cy="12.5" r="3" fill="#B9FF66" />
+      <path d="M22.1 22 28.2 28.1" stroke="#B9FF66" strokeWidth="4" strokeLinecap="round" />
+      <path d="M30.1 30 24.5 28.3l3.8-3.8z" fill="#B9FF66" />
     </svg>
   );
 }
@@ -35,8 +40,13 @@ export function Logo({
   return (
     <Link href={href} className={cn("inline-flex items-center gap-2.5", className)} aria-label="RecoverIQ home">
       <LogoMark size={compact ? 30 : 34} />
-      <span className={cn("text-[19px] font-semibold tracking-[-0.04em]", inverse ? "text-white" : "text-ink")}>
-        Recover<span className="relative">IQ</span>
+      <span
+        className={cn(
+          "text-[19px] font-semibold leading-none tracking-[-0.045em]",
+          inverse ? "text-white" : "text-ink"
+        )}
+      >
+        Recover<span className="font-mono text-[0.86em] font-medium tracking-[-0.02em]">IQ</span>
       </span>
     </Link>
   );
