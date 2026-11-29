@@ -1,7 +1,7 @@
 import "dotenv/config";
-import { PrismaClient } from "@prisma/client";
+import { createPrismaClient } from "../src/lib/db-client";
 
-const db = new PrismaClient();
+const db = createPrismaClient();
 
 async function main() {
   await db.$executeRawUnsafe(

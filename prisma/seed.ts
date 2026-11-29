@@ -1,12 +1,12 @@
 import "dotenv/config";
-import { PrismaClient } from "@prisma/client";
+import { createPrismaClient } from "../src/lib/db-client";
 import bcrypt from "bcryptjs";
 import { randomUUID } from "node:crypto";
 import { scoreRisk, recommendChannel, DEFAULT_RISK_RULES } from "../src/lib/risk-engine";
 import { classifyStatement } from "../src/lib/sentiment-engine";
 import { hashAccountNumber, maskAccountNumber, maskPhone, encryptSensitive } from "../src/lib/masking";
 
-const db = new PrismaClient();
+const db = createPrismaClient();
 
 // ---------------------------------------------------------------------------
 // deterministic helpers
