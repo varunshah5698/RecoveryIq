@@ -28,7 +28,7 @@ export function BorrowerNav() {
     <div className="sticky top-16 z-20 border-b border-ink/10 bg-white/85 backdrop-blur-md">
       <nav
         aria-label="Borrower portal"
-        className="scrollbar-none mx-auto flex w-full max-w-[1180px] gap-1 overflow-x-auto px-4 py-2 lg:px-6"
+        className="mx-auto flex w-full max-w-[1180px] flex-wrap gap-1 px-4 py-2 lg:px-6"
       >
         {LINKS.map((link) => {
           const active =

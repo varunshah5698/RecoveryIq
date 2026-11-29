@@ -20,17 +20,17 @@ export function BorrowerTopBar({ name, email, unread }: { name: string; email: s
 
   return (
     <header className="sticky top-0 z-30 border-b border-ink/10 bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex h-[64px] w-full max-w-[1180px] items-center gap-3 px-4 lg:px-6">
+      <div className="mx-auto flex h-[64px] w-full max-w-[1180px] items-center gap-2 px-4 sm:gap-3 lg:px-6">
         <Logo href="/borrower" compact />
         <span className="hidden rounded-full border border-ink/15 bg-mist px-2.5 py-1 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-muted sm:inline-flex">
           Borrower portal
         </span>
-        <span className="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-sage/30 bg-[#EDF6EF] px-2.5 py-1 text-[9.5px] font-semibold text-sage">
+        <span className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-sage/30 bg-[#EDF6EF] px-2.5 py-1 text-[9.5px] font-semibold text-sage sm:ml-auto sm:inline-flex">
           <ShieldCheck className="h-3 w-3" /> Borrower
         </span>
         <Link
           href="/borrower/notifications"
-          className="relative rounded-full border border-ink/12 p-2 text-muted hover:bg-mist hover:text-ink"
+          className="relative ml-auto rounded-full border border-ink/12 p-2 text-muted hover:bg-mist hover:text-ink sm:ml-0"
           aria-label="Notifications"
         >
           <Bell className="h-4 w-4" />
