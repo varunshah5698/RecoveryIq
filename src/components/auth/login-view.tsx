@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -58,11 +58,17 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [pincodeNote, setPincodeNote] = useState<{
+    tone: "loading" | "found" | "error";
+    text: string;
+  } | null>(null);
+  const pincodeRequest = useRef<AbortController | null>(null);
 
   function switchPortal(next: Portal) {
     setPortal(next);
     setError(null);
     setFieldErrors({});
+    setPincodeNote(null);
     setBorrowerMode("SIGN_IN");
     if (next === "STAFF") {
       setEmail("executive@recoveriq.demo");
@@ -70,6 +76,52 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
     } else {
       setEmail(DEMO_BORROWER.email);
       setPassword(DEMO_BORROWER.password);
+    }
+  }
+
+  async function lookupPincode(raw: string) {
+    const clean = raw.trim();
+    if (!/^\d{6}$/.test(clean)) {
+      setPincodeNote(null);
+      return;
+    }
+
+    pincodeRequest.current?.abort();
+    const controller = new AbortController();
+    pincodeRequest.current = controller;
+    setPincodeNote({ tone: "loading", text: "Checking this PIN code…" });
+
+    try {
+      const response = await fetch(`/api/public/pincode/${clean}`, { signal: controller.signal });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload?.data) {
+        setPincodeNote({
+          tone: "error",
+          text: payload?.error ?? "Couldn't verify this PIN. Enter city and state manually.",
+        });
+        return;
+      }
+
+      setCity(payload.data.city);
+      setState(payload.data.state);
+      setFieldErrors((current) => {
+        const next = { ...current };
+        delete next.city;
+        delete next.state;
+        delete next.pincode;
+        return next;
+      });
+      setPincodeNote({
+        tone: "found",
+        text: `${payload.data.postOffice ? `${payload.data.postOffice} · ` : ""}${payload.data.city}, ${payload.data.state}`,
+      });
+    } catch (lookupError) {
+      if ((lookupError as Error).name !== "AbortError") {
+        setPincodeNote({
+          tone: "error",
+          text: "PIN lookup is unavailable. Enter city and state manually.",
+        });
+      }
     }
   }
 
@@ -368,11 +420,29 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
                       aria-invalid={Boolean(fieldErrors.phone)}
                     />
                   </Field>
-                  <Field label="Pincode" htmlFor="pincode" error={fieldErrors.pincode} required>
+                  <Field
+                    label="Pincode"
+                    htmlFor="pincode"
+                    error={fieldErrors.pincode}
+                    hint={
+                      <span
+                        aria-live="polite"
+                        className={pincodeNote?.tone === "found" ? "text-sage" : undefined}
+                      >
+                        {pincodeNote?.text ?? "City and state fill automatically from your PIN."}
+                      </span>
+                    }
+                    required
+                  >
                     <Input
                       id="pincode"
                       value={pincode}
-                      onChange={(e) => setPincode(e.target.value)}
+                      onChange={(e) => {
+                        const next = e.target.value.replace(/\D/g, "").slice(0, 6);
+                        setPincode(next);
+                        if (next.length < 6) setPincodeNote(null);
+                      }}
+                      onBlur={() => lookupPincode(pincode)}
                       inputMode="numeric"
                       autoComplete="postal-code"
                       placeholder="400001"
