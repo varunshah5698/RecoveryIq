@@ -235,7 +235,7 @@ export function BorrowerLoan({
                   <Lock className="h-3.5 w-3.5 text-sage" /> Test-mode payments
                 </p>
                 <p className="mt-1 text-[9.5px] leading-relaxed text-muted">
-                  Use card <span className="num font-semibold text-ink">4111 1111 1111 1111</span>, any future
+                  Use card <span className="num font-semibold text-ink">4100 2800 0000 1007</span>, any future
                   expiry and CVV <span className="num font-semibold text-ink">123</span>. No real money moves.
                 </p>
               </div>

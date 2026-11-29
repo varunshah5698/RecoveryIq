@@ -593,7 +593,7 @@ function RepayModal({
               <CalendarClock className="h-3 w-3" /> The receipt appears in your history immediately.
             </p>
             <p className="flex items-center gap-1.5">
-              <Lock className="h-3 w-3" /> Test card 4111 1111 1111 1111 · any future expiry · CVV 123.
+              <Lock className="h-3 w-3" /> Test card 4100 2800 0000 1007 · any future expiry · CVV 123.
             </p>
           </div>
         </div>
