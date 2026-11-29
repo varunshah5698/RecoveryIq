@@ -189,8 +189,8 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
   return (
     <div className="min-h-[100dvh] bg-white lg:grid lg:grid-cols-[0.95fr_1.05fr]">
       {/* ------------------------------------------------------- brand panel */}
-      <aside className="relative hidden overflow-hidden bg-lime p-10 lg:flex lg:flex-col lg:justify-between">
-        <div className="absolute inset-0 dot-grid-lime opacity-30" aria-hidden />
+      <aside className="relative hidden overflow-hidden bg-ink p-10 text-white lg:flex lg:flex-col lg:justify-between">
+        <div className="absolute inset-0 field-grid-night opacity-40" aria-hidden />
         <div
           className="pointer-events-none absolute inset-0 z-0"
           style={{
@@ -201,22 +201,31 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
         >
           <PixelAmbient
             layers={[
-              { id: "weather/aurora", palette: "ink", opacity: 0.22, blend: "multiply", speed: 0.3 },
+              { id: "weather/aurora", palette: "lime", opacity: 0.5, blend: "screen", speed: 0.45 },
+              { id: "weather/fireflies", palette: "lime", opacity: 0.85, blend: "plus-lighter", speed: 0.65 },
             ]}
           />
         </div>
         <div
-          className="absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full border border-ink/15"
+          className="pointer-events-none absolute left-1/2 top-[38%] z-0 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime/[0.07] blur-[90px]"
           aria-hidden
         />
         <div
-          className="absolute -bottom-32 -left-20 h-[280px] w-[280px] rounded-full bg-ink/[0.04]"
+          className="absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full border border-white/10"
+          aria-hidden
+        />
+        <div
+          className="absolute -bottom-32 -left-20 h-[280px] w-[280px] rounded-full bg-lime/[0.05]"
+          aria-hidden
+        />
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-44 bg-gradient-to-t from-ink via-ink/85 to-transparent"
           aria-hidden
         />
 
         <div className="relative z-10 flex items-center justify-between">
-          <Logo href="/" />
-          <span className="rounded-full border border-ink/25 bg-white/40 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em]">
+          <Logo href="/" inverse />
+          <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/70">
             Demo workspace
           </span>
         </div>
@@ -224,20 +233,20 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
         <div className="relative z-10">
           <PortalGate active={portal} />
 
-          <h1 className="mt-7 max-w-[18ch] text-[clamp(2.3rem,3.4vw,3.2rem)] font-medium leading-[0.98]">
+          <h1 className="mt-7 max-w-[18ch] text-[clamp(2.3rem,3.4vw,3.2rem)] font-medium leading-[0.98] text-white">
             Sign in as staff
             <br />
-            <span className="mt-1 inline-block rounded-[12px] bg-ink px-2.5 pb-1 text-lime">
+            <span className="mt-1 inline-block rounded-[12px] bg-lime px-2.5 pb-1 text-ink">
               or a borrower.
             </span>
           </h1>
-          <p className="mt-4 max-w-md text-[13px] leading-relaxed text-ink/65">
+          <p className="mt-4 max-w-md text-[13px] leading-relaxed text-white/60">
             Staff open the recovery command centre. Borrowers open a private portal to request funds and repay
             through Razorpay.
           </p>
 
           <div className="mt-6 grid gap-2 sm:grid-cols-2">
-            <div className="rounded-2xl border border-ink bg-ink p-3.5 text-white">
+            <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-3.5 text-white">
               <div className="flex items-center justify-between">
                 <Landmark className="h-4 w-4 text-lime" />
                 <span className="rounded-full bg-white/10 px-2 py-0.5 text-[8.5px] uppercase tracking-wider text-white/60">
@@ -249,22 +258,22 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
                 Risk, field work, payments and approvals.
               </p>
             </div>
-            <div className="rounded-2xl border border-ink bg-white/80 p-3.5">
+            <div className="rounded-2xl border border-lime bg-lime p-3.5 text-ink">
               <div className="flex items-center justify-between">
                 <Wallet className="h-4 w-4" />
-                <span className="rounded-full bg-lime px-2 py-0.5 text-[8.5px] uppercase tracking-wider">
+                <span className="rounded-full bg-ink px-2 py-0.5 text-[8.5px] uppercase tracking-wider text-lime">
                   Borrower
                 </span>
               </div>
               <p className="mt-2 text-[12.5px] font-semibold">Private borrower portal</p>
-              <p className="mt-0.5 text-[10px] leading-relaxed text-ink/55">
+              <p className="mt-0.5 text-[10px] leading-relaxed text-ink/60">
                 Request money, track approval and repay.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="relative z-10 flex items-center gap-2 text-[10px] text-ink/50">
+        <div className="relative z-10 flex items-center gap-2 text-[10px] text-white/45">
           <ShieldCheck className="h-3.5 w-3.5" />
           Synthetic demonstration data. Razorpay test mode. No real money moves.
         </div>
@@ -282,10 +291,14 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
         >
           <PixelAmbient
             layers={[
-              { id: "weather/aurora", palette: "ink", opacity: 0.1, blend: "multiply", speed: 0.25 },
+              { id: "weather/fireflies", palette: "lime", opacity: 0.16, blend: "normal", speed: 0.35 },
             ]}
           />
         </div>
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-36 bg-gradient-to-t from-white via-white/90 to-transparent"
+          aria-hidden
+        />
         <div className="relative z-10 flex items-center justify-between lg:hidden">
           <Logo href="/" />
           <span className="rounded-full bg-mist px-2.5 py-1 text-[10px] font-medium text-muted">Demo</span>
@@ -670,7 +683,7 @@ export function LoginView({ nextPath, expired }: { nextPath?: string; expired?: 
           </p>
         </div>
 
-        <div className="flex items-center justify-between text-[10.5px] text-muted">
+        <div className="relative z-10 flex items-center justify-between text-[10.5px] text-muted">
           <Link href="/" className="hover:text-ink">
             ← Back to site
           </Link>
