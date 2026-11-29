@@ -16,6 +16,7 @@ import { GlobalChrome } from "@/components/fx/tool-rail";
 import { PrefsProvider } from "@/components/fx/prefs";
 import { FaqAccordion } from "@/components/fx/faq-accordion";
 import { GroqTerminal } from "@/components/assistant/groq-terminal";
+import { SectionBeam } from "@/components/fx/section-beam";
 
 export default function LandingPage() {
   return (
@@ -27,12 +28,12 @@ export default function LandingPage() {
         <RecoveryEngine />
         <TrailHandoff />
         <ChapterRail />
-        <InteractionLab />
+        <SectionBeam><InteractionLab /></SectionBeam>
         <ModulesSection />
-        <ScoringSection />
-        <SecuritySection />
-        <CtaSection />
-        <FaqAccordion />
+        <SectionBeam><ScoringSection /></SectionBeam>
+        <SectionBeam><SecuritySection /></SectionBeam>
+        <SectionBeam><CtaSection /></SectionBeam>
+        <SectionBeam><FaqAccordion /></SectionBeam>
         <DemoNote />
       </main>
       <MarketingFooter />

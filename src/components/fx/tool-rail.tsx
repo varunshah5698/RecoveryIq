@@ -5,6 +5,7 @@ import { CommandPalette } from "@/components/fx/command-palette";
 import { AccentSwitcher } from "@/components/fx/accent-switcher";
 import { SettingsDock } from "@/components/fx/settings-dock";
 import { ShortcutOverlay } from "@/components/fx/shortcut-overlay";
+import { PageBeam } from "@/components/fx/page-beam";
 
 /**
  * The floating tool rail. One fixed stack, so the individual controls can never
@@ -25,6 +26,7 @@ export function GlobalChrome() {
   return (
     <>
       <PixelProgress />
+      <PageBeam />
       <ToolRail />
     </>
   );
