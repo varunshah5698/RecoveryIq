@@ -5,6 +5,7 @@ import { assertPermission, caseScope } from "./rbac";
 import { ConflictError, NotFoundError } from "./errors";
 import { recordAudit } from "./audit";
 import { evaluateSendEligibility } from "./compliance";
+import { gazettedHolidayOn, istDateLabel, nextWorkingDay } from "./holidays";
 import { OPEN_CASE_STATUSES } from "./constants";
 import { parseJson } from "./utils";
 
@@ -93,6 +94,14 @@ export async function runCampaign(campaignId: string, user: SessionUser) {
   if (!campaign) throw new NotFoundError("Campaign not found.");
   if (!["SCHEDULED", "RUNNING"].includes(campaign.status)) {
     throw new ConflictError("Approve the campaign before running it.");
+  }
+  const holiday = gazettedHolidayOn(new Date());
+  if (holiday) {
+    throw new ConflictError(
+      `Today is ${holiday.name}, a gazetted public holiday. Digital sends are paused until ${istDateLabel(
+        nextWorkingDay(new Date())
+      )}.`
+    );
   }
   const audience = parseJson<{ dpdMin: number; dpdMax: number; risk: string[] }>(campaign.audienceFilter, {
     dpdMin: 0,

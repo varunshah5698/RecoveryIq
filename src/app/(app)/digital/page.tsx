@@ -19,6 +19,7 @@ import { Pill } from "@/components/ui/badge";
 import { CampaignRowActions, CampaignToolbar } from "@/components/digital/campaign-actions";
 import { DigitalIntelligence } from "@/components/digital/digital-intel";
 import { formatDateTime, formatINR, formatNumber, formatPercent, parseJson } from "@/lib/utils";
+import { gazettedHolidayOn, holidaysOn, istDateLabel, nextWorkingDay } from "@/lib/holidays";
 
 export const metadata: Metadata = { title: "Digital recovery" };
 
@@ -64,6 +65,10 @@ export default async function DigitalPage() {
   const capBreaches = preferences.filter((pref) => (perBorrower.get(pref.borrowerId) ?? 0) > pref.maxPerWeek).length;
   const consentGranted = preferences.filter((p) => p.consent && !p.optOut).length;
   const optedOut = preferences.filter((p) => p.optOut).length;
+  const holidayToday = gazettedHolidayOn(new Date());
+  const advisoryToday = holidayToday
+    ? null
+    : holidaysOn(new Date()).find((holiday) => holiday.type === "restricted_holiday") ?? null;
 
   return (
     <div>
@@ -85,6 +90,24 @@ export default async function DigitalPage() {
           canApprove={can(user.role, "digital.approveCampaign")}
         />}
       />
+
+      {holidayToday ? (
+        <div className="mb-4 flex items-start gap-2 rounded-2xl border border-coral/30 bg-[#FBEAE4] px-4 py-2.5 text-[11px] text-coral" role="status">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <p>
+            <span className="font-semibold">{holidayToday.name}</span> is a gazetted public holiday. Digital sends are
+            paused until {istDateLabel(nextWorkingDay(new Date()))}.
+          </p>
+        </div>
+      ) : advisoryToday ? (
+        <div className="mb-4 flex items-start gap-2 rounded-2xl border border-amber/30 bg-[#FCF5E2] px-4 py-2.5 text-[11px] text-[#8A6A12]" role="status">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <p>
+            <span className="font-semibold">{advisoryToday.name}</span> is a restricted holiday. Sends are allowed, but
+            consider scheduling for the next working day.
+          </p>
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Kpi

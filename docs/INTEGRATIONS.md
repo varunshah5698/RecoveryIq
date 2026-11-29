@@ -16,18 +16,38 @@ recovery product?".
   cache, and a manual fallback if the API is unavailable. No borrower identity is sent.
 - **No key required.**
 
+### India public holidays (keyless, integrated)
+
+`src/data/india-holidays-2026.json` holds the central 2026 calendar sourced from the
+India Calendar API. Policy:
+
+- **Gazetted holidays pause digital campaign sends.** `runCampaign` refuses to start and
+  reports the next working day.
+- **Restricted holidays are advisory.** The digital page shows a notice, but sends are
+  allowed.
+- The campaign modal warns before scheduling on a gazetted holiday.
+- Dates are matched in IST, so a UTC server cannot shift the holiday.
+
+Update the JSON each year (or replace the helper with the keyless API at
+`https://calendar-api-d7a8.onrender.com/v1/holidays?country=IN&year=YYYY&region=central`).
+
+## Live messaging diagnostics
+
+`pnpm messaging:check` validates the Resend and WhatsApp configuration without sending.
+`pnpm messaging:check --send` sends one test email and/or one approved WhatsApp template.
+
+Required environment values (no secrets in the repository):
+
+- Resend: `RESEND_API_KEY`, `EMAIL_FROM` (verified domain), `EMAIL_TEST_TO`
+- WhatsApp Cloud API: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEST_TO`,
+  `WHATSAPP_TEMPLATE_NAME`, `WHATSAPP_TEMPLATE_LANG`, optional
+  `WHATSAPP_TEMPLATE_PARAMS` (comma-separated body parameters)
+
+Campaign sends remain sandboxed until a sender domain is verified, a WhatsApp template
+is approved, and borrower opt-in is recorded. Do not wire live sends into campaigns
+before that.
+
 ## Recommended next (no key required)
-
-### India Calendar API — public holidays
-
-`https://calendar-api-d7a8.onrender.com/v1/holidays?country=IN&year=YYYY&region=XX`
-returns central and state holidays. Useful for scheduling digital campaigns and field
-visits around public holidays.
-
-Not wired yet because it needs a **product decision**: block sends on public holidays
-(a compliance-style pause) or show an advisory and calculate the next working day.
-Blocking is safer for courtesy but could hurt recovery targets; that is an operations
-call, not an API limitation.
 
 ### Razorpay IFSC lookup
 

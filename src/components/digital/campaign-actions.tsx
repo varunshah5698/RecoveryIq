@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
+import { gazettedHolidayOn, istDateLabel, nextWorkingDay } from "@/lib/holidays";
 
 interface TemplateOption {
   id: string;
@@ -53,6 +54,8 @@ export function CampaignToolbar({
   const [templateBody, setTemplateBody] = useState("");
 
   const channelTemplates = templates.filter((t) => t.channel === channel);
+  const scheduledDate = scheduledAt ? new Date(scheduledAt) : new Date();
+  const scheduledHoliday = gazettedHolidayOn(scheduledDate);
 
   async function createCampaign() {
     if (name.trim().length < 3) return setError("Give the campaign a name.");
@@ -180,6 +183,12 @@ export function CampaignToolbar({
               <Input type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} />
             </Field>
           </div>
+          {scheduledHoliday ? (
+            <p className="-mt-1 flex items-start gap-1.5 rounded-xl border border-coral/30 bg-[#FBEAE4] px-2.5 py-2 text-[10px] leading-relaxed text-coral" role="status">
+              {scheduledHoliday.name} is a gazetted public holiday. Sends pause until{" "}
+              {istDateLabel(nextWorkingDay(scheduledDate))}.
+            </p>
+          ) : null}
           <Field label="Risk targeting">
             <div className="grid grid-cols-2 gap-2">
               {["LOW", "MEDIUM", "HIGH", "CRITICAL"].map((category) => (
