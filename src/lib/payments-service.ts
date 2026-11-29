@@ -84,8 +84,42 @@ export async function getPaymentByToken(token: string) {
   const txn = await db.paymentTransaction.findUnique({
     where: { linkToken: token },
     include: {
-      case: { include: { borrower: true, branch: true, loanAccount: { select: { accountNumberMasked: true } } } },
       receipt: true,
+      case: {
+        select: {
+          id: true,
+          caseCode: true,
+          currentOutstanding: true,
+          overdueAmount: true,
+          openedAt: true,
+          borrower: { select: { name: true } },
+          branch: { select: { name: true, city: true, state: true, region: true } },
+          loanAccount: {
+            select: {
+              accountNumberMasked: true,
+              product: true,
+              emiAmount: true,
+              disbursedAmount: true,
+              dpd: true,
+              missedEmis: true,
+              lastPaymentAt: true,
+              openedAt: true,
+            },
+          },
+          payments: {
+            where: { status: "VERIFIED" },
+            orderBy: { verifiedAt: "desc" },
+            take: 5,
+            select: {
+              id: true,
+              amount: true,
+              txnRef: true,
+              verifiedAt: true,
+              receipt: { select: { receiptNo: true } },
+            },
+          },
+        },
+      },
     },
   });
   if (!txn) throw new NotFoundError("This payment link is invalid or has expired.");

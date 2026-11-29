@@ -111,6 +111,8 @@ test("sandbox payment verifies and updates the shared case", async ({ page }) =>
 
   await page.goto(`/pay/${token}`);
   await expect(page.getByText("Amount due")).toBeVisible();
+  await expect(page.getByText("Your payment at a glance")).toBeVisible();
+  await expect(page.getByText("Common questions", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: /^Pay ₹/ }).click();
   await expect(page.getByText("Payment verified")).toBeVisible({ timeout: 15000 });
 });
