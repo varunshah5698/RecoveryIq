@@ -33,11 +33,11 @@ export function Panel({
       id={id}
       className={cn(
         "relative flex h-full scroll-mt-[118px] flex-col overflow-hidden rounded-[20px] border",
-        dark ? "border-ink bg-ink text-white" : "border-ink/12 bg-white",
+        dark ? "border-ink bg-ink text-white" : "border-ink/10 bg-white",
         className
       )}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5">
         <div className="min-w-0">
           {eyebrow ? (
             <p
@@ -50,7 +50,7 @@ export function Panel({
               {eyebrow}
             </p>
           ) : null}
-          <h2 className="text-[14.5px] font-semibold leading-snug tracking-tight">{title}</h2>
+          <h2 className="text-[15px] font-semibold leading-snug tracking-tight">{title}</h2>
           {description ? (
             <p className={cn("mt-1 text-[11px] leading-relaxed", dark ? "text-white/45" : "text-muted")}>
               {description}
@@ -266,6 +266,7 @@ export function Slider({
   format,
   hint,
   tone,
+  dark,
 }: {
   label: string;
   value: number;
@@ -276,13 +277,19 @@ export function Slider({
   format?: (value: number) => string;
   hint?: string;
   tone?: "lime" | "ink" | "coral";
+  dark?: boolean;
 }) {
   const pct = ((value - min) / (max - min)) * 100;
   return (
     <label className="block">
       <span className="flex items-baseline justify-between gap-2">
-        <span className="text-[10.5px] font-medium text-ink/70">{label}</span>
-        <span className="num rounded-[4px] bg-mist px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums">
+        <span className={cn("text-[10.5px] font-medium", dark ? "text-white/60" : "text-ink/70")}>{label}</span>
+        <span
+          className={cn(
+            "num rounded-[4px] px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums",
+            dark ? "bg-white/10 text-white" : "bg-mist text-ink"
+          )}
+        >
           {format ? format(value) : value}
         </span>
       </span>
@@ -293,14 +300,23 @@ export function Slider({
         step={step}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full outline-none [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-ink [&::-webkit-slider-thumb]:shadow-[0_1px_4px_rgba(25,26,35,0.35)]"
+        className={cn(
+          "mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full outline-none",
+          dark
+            ? "[&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-ink [&::-webkit-slider-thumb]:bg-lime [&::-webkit-slider-thumb]:shadow-[0_1px_6px_rgba(0,0,0,0.45)]"
+            : "[&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-ink [&::-webkit-slider-thumb]:shadow-[0_1px_4px_rgba(25,26,35,0.35)]"
+        )}
         style={{
           background: `linear-gradient(to right, ${
-            tone === "lime" ? "#9BE84A" : tone === "coral" ? "#D9644A" : "#191A23"
-          } ${pct}%, rgba(25,26,35,0.1) ${pct}%)`,
+            tone === "lime" || dark ? "#B9FF66" : tone === "coral" ? "#D9644A" : "#191A23"
+          } ${pct}%, ${dark ? "rgba(255,255,255,0.12)" : "rgba(25,26,35,0.1)"} ${pct}%)`,
         }}
       />
-      {hint ? <span className="mt-1 block font-mono text-[8.5px] leading-snug text-muted">{hint}</span> : null}
+      {hint ? (
+        <span className={cn("mt-1 block font-mono text-[8.5px] leading-snug", dark ? "text-white/35" : "text-muted")}>
+          {hint}
+        </span>
+      ) : null}
     </label>
   );
 }

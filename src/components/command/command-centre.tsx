@@ -170,8 +170,11 @@ function Board() {
       <Hero />
 
       <div className="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-12">
+        <GroupLabel label="Analysis" note="What the book is doing" />
         <TrendPanel />
         <RiskMixPanel />
+
+        <GroupLabel label="Operations" note="Where it moves next" />
         <MatrixPanel />
         <FunnelPanel />
         <ScenarioPanel />
@@ -179,8 +182,10 @@ function Board() {
 
         {!board.brief ? (
           <>
+            <GroupLabel label="People" note="Who moves it" />
             <AgentsPanel />
             <BranchesPanel />
+            <GroupLabel label="Behaviour" note="How borrowers respond" />
             <ChannelPanel />
             <PromisePanel />
             <WeekdayPanel />
@@ -189,6 +194,7 @@ function Board() {
           </>
         ) : null}
 
+        <GroupLabel label="Desk" note="What I am watching" />
         <GeoPanel />
         <WatchlistPanel />
         <DeskPanel />
@@ -212,5 +218,15 @@ function Board() {
       <BoardCommands />
       <ShortcutSheet />
     </>
+  );
+}
+
+function GroupLabel({ label, note }: { label: string; note: string }) {
+  return (
+    <div className="flex items-baseline gap-3 pt-2 xl:col-span-12">
+      <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-ink">{label}</p>
+      <span className="h-px flex-1 bg-ink/10" aria-hidden />
+      <p className="font-mono text-[8.5px] tracking-[0.02em] text-muted">{note}</p>
+    </div>
   );
 }
