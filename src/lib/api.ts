@@ -15,8 +15,10 @@ export async function getApiUser(): Promise<SessionUser> {
   const payload = await verifySession(token);
   if (!payload) throw new ApiError(401, "Your session has expired. Please sign in again.", "SESSION_EXPIRED");
 
+  // Convex issues the session, but the domain data still lives in Prisma.
+  // Resolve by the stable email because Convex and SQLite ids are different.
   const user = await db.user.findUnique({
-    where: { id: payload.sub },
+    where: { email: payload.email.toLowerCase() },
     include: { branch: true, agent: true, borrowerProfile: true },
   });
   if (!user || !user.active) throw new ApiError(401, "Account is inactive.", "INACTIVE");
