@@ -4,26 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Banknote,
   Bell,
   ChevronLeft,
   ChevronRight,
   ChevronsUpDown,
   ClipboardList,
-  FolderKanban,
-  LayoutDashboard,
   LogOut,
-  MapPin,
-  MessageSquareText,
   Menu,
-  Radar,
-  ScanEye,
   Search,
-  ShieldCheck,
-  Smartphone,
-  Wallet,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import { Logo, LogoMark } from "@/components/ui/logo";
 import { Avatar } from "@/components/ui/avatar";
@@ -36,6 +25,7 @@ import {
   useCommandMenu,
   type CommandModule,
 } from "@/components/app/command-menu";
+import { APP_NAV } from "@/components/app/nav-items";
 
 interface NotificationItem {
   id: string;
@@ -47,41 +37,6 @@ interface NotificationItem {
   createdAt: string;
 }
 
-interface NavItem {
-  href: string;
-  label: string;
-  icon: LucideIcon;
-  permission?: Parameters<typeof can>[1];
-  badge?: string;
-}
-
-const NAV: { section: string; items: NavItem[] }[] = [
-  {
-    section: "Overview",
-    items: [
-      { href: "/dashboard", label: "Command centre", icon: LayoutDashboard },
-      { href: "/portfolio", label: "Portfolio & cases", icon: FolderKanban },
-      { href: "/risk", label: "Risk intelligence", icon: Radar },
-    ],
-  },
-  {
-    section: "Operations",
-    items: [
-      { href: "/field", label: "Field operations", icon: MapPin },
-      { href: "/agent", label: "Agent workspace", icon: Smartphone },
-      { href: "/digital", label: "Digital recovery", icon: MessageSquareText, permission: "digital.view" },
-      { href: "/payments", label: "Payments & PTP", icon: Wallet },
-      { href: "/applications", label: "Loan requests", icon: Banknote, permission: "applications.view" },
-    ],
-  },
-  {
-    section: "Intelligence & governance",
-    items: [
-      { href: "/sentiment", label: "Borrower sentiment", icon: ScanEye },
-      { href: "/compliance", label: "Compliance & audit", icon: ShieldCheck, permission: "compliance.view" },
-    ],
-  },
-];
 
 const CRUMB_LABELS: Record<string, string> = {
   dashboard: "Command centre",
@@ -110,7 +65,7 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const role = user.role as Role;
-  const modules: CommandModule[] = NAV.flatMap((group) =>
+  const modules: CommandModule[] = APP_NAV.flatMap((group) =>
     group.items
       .filter((item) => !item.permission || can(role, item.permission))
       .map((item) => ({
@@ -213,7 +168,7 @@ function Shell({
       </div>
 
       <nav className="scrollbar-thin flex-1 overflow-y-auto px-3 py-4" aria-label="Application navigation">
-        {NAV.map((group) => {
+        {APP_NAV.map((group) => {
           const items = group.items.filter((item) => !item.permission || can(user.role, item.permission));
           if (!items.length) return null;
           return (

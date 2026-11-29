@@ -81,5 +81,6 @@
       "esbuild",
       "sharp"
     ]
-  }
+  },
+  "packageManager": "pnpm@12.14.0"
 }
