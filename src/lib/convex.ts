@@ -11,8 +11,8 @@ export function convexClient() {
 }
 
 export function authBridgeKey() {
-  const key = process.env.SERVICE_KEY ?? process.env.CONVEX_AUTH_KEY;
-  if (!key) throw new Error("SERVICE_KEY is not configured");
+  const key = process.env.CONVEX_AUTH_KEY ?? process.env.SERVICE_KEY;
+  if (!key) throw new Error("CONVEX_AUTH_KEY is not configured");
   return key;
 }
 
